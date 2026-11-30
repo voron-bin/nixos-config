@@ -106,7 +106,7 @@ in
       (bind "SUPER + T" (exec "kitty"))
       (bind "SUPER + F" (exec "kitty -e sh -c 'ranger'"))
       # launch rofi (to launch another app)
-      (bind "ALT + space" (exec "rofi -show drun"))
+      (bind "SUPER + space" (exec "rofi -show drun"))
       (bind "SUPER + B" (exec "firefox"))
       # hyprshot to satty
       (bind "SUPER + K" (exec "hyprshot --mode region --raw | satty --filename -"))

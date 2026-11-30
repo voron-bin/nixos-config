@@ -1,4 +1,4 @@
-{ pkgs, lib, config, monitor, scale,  ... }:
+{ pkgs, lib, config, monitor, scale, puterType,  ... }:
 
 let
   mk = lib.generators.mkLuaInline;
@@ -8,6 +8,19 @@ let
     sleep 1
     awww img "$(find ~/.wallpapers -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1)" --transition-type none
   '';
+
+  # this is to allow for different keyboard layouts per-device
+  kb = {
+    laptop = {
+      layout  = "us,ru";
+      variant = ",phonetic_winkeys";
+    };
+    desktop = {
+      layout  = "us,ru";
+      variant = ",phonetic_winkeys";
+    };
+  }.${puterType};
+
 in
 {
   # New random wallpaper every 3 hours (change both values below to taste).
@@ -117,6 +130,10 @@ in
 
         input = {
           accel_profile = "flat";
+
+          kb_layout  = kb.layout;
+          kb_variant = kb.variant;
+          kb_options = "grp:alt_space_toggle";
         };
 
         general = {
