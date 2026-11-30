@@ -49,7 +49,7 @@
 		wireplumber
 		alsa-utils            # Low-level ALSA tools
 		feishin
-		steam
+		# steam			# for best functionality, steam should be added per-device in the local-packages.nix file
 
 		# ============================================================
 		# TERMINAL & CLI TOOLS
