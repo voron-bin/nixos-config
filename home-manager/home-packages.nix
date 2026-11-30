@@ -30,6 +30,7 @@
 		# ============================================================
 		freetube
 		ungoogled-chromium	# for things that need chrome
+		protonmail-desktop
 
 		# ============================================================
 		# OFFICE & PRODUCTIVITY
