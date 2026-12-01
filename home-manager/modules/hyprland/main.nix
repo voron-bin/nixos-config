@@ -17,7 +17,7 @@ let
     };
     desktop = {
       layout  = "us,ru";
-      variant = ",phonetic_winkeys";
+      variant = ",";
     };
   }.${puterType};
 
