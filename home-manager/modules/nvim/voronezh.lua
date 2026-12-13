@@ -16,7 +16,9 @@ local c = {
   surface_raised = '#2F2B27',
   border         = '#3D3833',
   text           = '#D6CFC2',
-  text_muted     = '#7A7568',
+  -- >>> CLAUDE CHANGED (2026-12-13): readable muted text (5.6:1 on base) >>>
+  text_muted     = '#979285', -- claude: was '#7A7568' (3.8:1, below WCAG AA)
+  -- <<< END CLAUDE CHANGED <<<
   steel          = '#6B7278',
   rust           = '#A84826',
   brick          = '#7A2E1F',

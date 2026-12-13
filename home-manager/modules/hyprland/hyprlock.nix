@@ -11,7 +11,7 @@ let
     surface       = v.rgba.surface;     # claude: was "rgba(262320FF)"
     border_muted  = v.rgba.border;      # claude: was "rgba(3D3833FF)"
     text_primary  = v.rgba.text;        # claude: was "rgba(D6CFC2FF)"
-    text_muted    = v.rgba.text_muted;  # claude: was "rgba(7A7568FF)"
+    text_muted    = v.rgba.text_secondary; # claude: was "rgba(7A7568FF)"; now readable #979285 (5.6:1)
     rust          = v.rgba.rust;        # claude: was "rgba(A84826FF)"
     warning_red   = v.rgba.warning;     # claude: was "rgba(C8302EFF)"
     ochre         = v.rgba.ochre;       # Added for check_color   (claude: was "rgba(B89650FF)")
@@ -90,7 +90,9 @@ in {
           check_color = palette.ochre;
           fail_color = palette.warning_red;
           fade_on_empty = false;
-          placeholder_text = "<span foreground=\"##7A7568\">введите пароль</span>"; # Note: HTML still uses hex without 'rgba' prefix usually, but Hyprlock accepts rgba strings too. If you want strict palette consistency, use: "<span foreground=\"${builtins.replaceStrings [\"rgba(\" \"FF)\"] [\"\" \"\"] palette.text_muted}\">введите пароль</span>"
+          # >>> CLAUDE CHANGED (2026-12-13): placeholder colour #7A7568 -> #979285 (readable) >>>
+          placeholder_text = "<span foreground=\"##979285\">введите пароль</span>"; # Note: HTML still uses hex without 'rgba' prefix usually, but Hyprlock accepts rgba strings too. If you want strict palette consistency, use: "<span foreground=\"${builtins.replaceStrings [\"rgba(\" \"FF)\"] [\"\" \"\"] palette.text_muted}\">введите пароль</span>"
+          # <<< END CLAUDE CHANGED <<<
           # Simpler approach for placeholder: Just hardcode or extract hex if needed, 
           # but often raw strings work best for HTML spans inside hyprlock. 
           # Let's stick to the palette variable for the main text, and assume the span needs specific formatting.

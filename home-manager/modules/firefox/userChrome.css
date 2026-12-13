@@ -19,7 +19,9 @@
   --voronezh-surface-raised: #2F2B27;
   --voronezh-border:         #3D3833;
   --voronezh-text:           #D6CFC2;
-  --voronezh-text-muted:     #7A7568;
+  /* >>> CLAUDE CHANGED (2026-12-13): readable muted text; was #7A7568 (3.8:1) >>> */
+  --voronezh-text-muted:     #979285;
+  /* <<< END CLAUDE CHANGED <<< */
   --voronezh-rust:           #A84826;
   --voronezh-brick:          #7A2E1F;
   --voronezh-ochre:          #B89650;

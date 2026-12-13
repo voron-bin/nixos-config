@@ -16,5 +16,5 @@ Text {
     font.pixelSize: fontPixelSize
     verticalAlignment: Text.AlignVCenter
     // off = muted, on = normal, device connected = rust
-    color: !adapter?.enabled ? "#7A7568" : (anyConnected ? "#A84826" : "#D6CFC2")
+    color: !adapter?.enabled ? "#979285" /* CLAUDE CHANGED 2026-12-13: was "#7A7568" */ : (anyConnected ? "#A84826" : "#D6CFC2")
 }

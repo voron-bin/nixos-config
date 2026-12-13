@@ -10,7 +10,9 @@
     surface-raised:              #2F2B27;
     border-muted:                #3D3833;
     text-primary:                #D6CFC2;
-    text-muted:                  #7A7568;
+    /* >>> CLAUDE CHANGED (2026-12-13): readable muted text; was #7A7568 (3.8:1) >>> */
+    text-muted:                  #979285;
+    /* <<< END CLAUDE CHANGED <<< */
     rust:                        #A84826;
     brick:                       #7A2E1F;
     ochre:                       #B89650;

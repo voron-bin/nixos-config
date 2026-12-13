@@ -16,7 +16,9 @@ Item {
     // same palette as the bar
     readonly property color cBase: "#1C1917"
     readonly property color cText: "#D6CFC2"
-    readonly property color cMuted: "#7A7568"
+    // >>> CLAUDE CHANGED (2026-12-13): readable muted text; was "#7A7568" (3.8:1) >>>
+    readonly property color cMuted: "#979285"
+    // <<< END CLAUDE CHANGED <<<
     readonly property color cBorder: "#3D3833"
     readonly property color cRust: "#A84826"
     readonly property color cHover: "#33D6CFC2"
