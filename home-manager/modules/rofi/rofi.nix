@@ -28,10 +28,12 @@ in
     # The theme is voronezh.rasi plus, at the end, an import of the current
     # palette, which voronezh-theme links to voronezh-night/paper.rasi below.
     # claude: was  theme = ./voronezh.rasi;
-    theme = pkgs.writeText "voronezh.rasi" (builtins.readFile ./voronezh.rasi + ''
+    # Passed as a string (the file's store path): home-manager writes it straight
+    # into @theme. A derivation here is taken for an attribute-set theme and fails.
+    theme = "${pkgs.writeText "voronezh.rasi" (builtins.readFile ./voronezh.rasi + ''
 
       @import "${config.xdg.stateHome}/voronezh/rofi.rasi"
-    '');
+    '')}";
     # <<< END CLAUDE CHANGED <<<
     plugins = [ pkgs.rofi-calc ];
 
