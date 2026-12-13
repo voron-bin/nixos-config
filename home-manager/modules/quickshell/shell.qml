@@ -31,7 +31,7 @@ ShellRoot {
     // (claude: was fontSize 20, with a comment about a 14px grid)
     readonly property int fontSize: 16
     // <<< END CLAUDE CHANGED <<<
-    readonly property int barHeight: 56   // CLAUDE CHANGED (2026-12-13): fits 32px text; was 50
+    readonly property int barHeight: 50   // claude (2026-12-13): back to the original 50 at Boris's request
     readonly property string fontFamily: "PxPlus IBM VGA 8x14"
 
     // >>> CLAUDE CHANGED (2026-12-13): colours come from Theme.qml (night/paper) >>>
@@ -54,7 +54,7 @@ ShellRoot {
     readonly property color cLineStrong: Theme.lineStrong
     readonly property color cShadow: Theme.shadow
     // floating bar and hard shadows (design system shadow-hard = 4px)
-    readonly property int barFontSize: 32           // medium pixel size for the bar
+    readonly property int barFontSize: fontSize     // bar text: back to the normal size (Boris); was 32 for a day
     readonly property int barGap: 8                 // bar floats this far from the screen edges
     readonly property int shadowOff: 4
     // <<< END CLAUDE CHANGED <<<
@@ -756,9 +756,9 @@ ShellRoot {
                                 readonly property bool isFocused: Hyprland.focusedWorkspace?.id === wsId
                                 readonly property bool isUrgent: ws !== undefined && ws.urgent
 
-                                // CLAUDE CHANGED (2026-12-13): sized for 32px glyphs; was 22 * uiScale x 18 * uiScale
-                                Layout.preferredWidth: 36
-                                Layout.preferredHeight: 44
+                                // claude (2026-12-13): original sizes restored (were 36 x 44 for 32px text)
+                                Layout.preferredWidth: Math.round(22 * root.uiScale)
+                                Layout.preferredHeight: Math.round(18 * root.uiScale)
                                 Layout.alignment: Qt.AlignVCenter
                                 color: isFocused ? root.cRust : (wsMa.containsMouse ? root.cHover : "transparent")
                                 border.width: 1
