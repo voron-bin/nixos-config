@@ -24,7 +24,7 @@ let
     color13 ${p.hex.umber_bright}
     color6 ${p.hex.lichen}
     color14 ${p.hex.lichen_bright}
-    color7 ${if p.c.base == "1C1917" then p.hex.text else "#3D3833"}  # paper: dark grey, "white" text must stay readable (was the light line colour)
+    color7 ${if p.c.base == "1C1917" then p.hex.text else "#3D3833"}
     color15 ${if p.c.base == "1C1917" then p.hex.text_bright else p.hex.text}
   '';
 in
