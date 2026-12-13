@@ -25,6 +25,9 @@ local c = {
   ochre          = '#B89650',
   warning        = '#C8302E',
   success        = '#7A8066',
+  -- >>> CLAUDE ADDED (2026-12-13): light text for rust fills (5.0:1) >>>
+  on_accent      = '#F4EEE4',
+  -- <<< END CLAUDE ADDED <<<
 }
 
 local set = vim.api.nvim_set_hl
@@ -48,8 +51,10 @@ set(0, 'WinSeparator',  { fg = c.border })
 set(0, 'Visual',        { bg = c.surface_raised })
 set(0, 'VisualNOS',     { bg = c.surface_raised })
 set(0, 'Search',        { fg = c.base, bg = c.ochre })
-set(0, 'IncSearch',     { fg = c.base, bg = c.rust })
-set(0, 'CurSearch',     { fg = c.base, bg = c.rust })
+-- >>> CLAUDE CHANGED (2026-12-13): fg c.base -> c.on_accent (base on rust is 3.0:1) >>>
+set(0, 'IncSearch',     { fg = c.on_accent, bg = c.rust })
+set(0, 'CurSearch',     { fg = c.on_accent, bg = c.rust })
+-- <<< END CLAUDE CHANGED <<<
 set(0, 'MatchParen',    { fg = c.rust, bold = true })
 
 -- Popup menu (completion)

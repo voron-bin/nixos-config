@@ -22,7 +22,7 @@ let v = import ../voronezh.nix; in
       background = v.hex.base; # claude: was "#1c1917"
       foreground = v.hex.text; # claude: was "#d6cfc2"
       selection_background = v.hex.rust; # claude: was "#a84826"
-      selection_foreground = v.hex.base; # claude: was "#1c1917"
+      selection_foreground = v.hex.text_on_accent; # claude: was "#1c1917" (3.0:1 on rust); now #F4EEE4 (5.0:1)
 
       # Black
       color0  = v.hex.base; # claude: was "#1c1917"
