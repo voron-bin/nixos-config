@@ -23,15 +23,15 @@ Scope {
     property string fontFamily: "PxPlus IBM VGA 8x14"
     property int fontPixelSize: 16
 
-    // Voronezh tokens (design system names in comments)
-    readonly property color cBase: "#1C1917"      // bg-ground
-    readonly property color cRaised: "#2F2B27"    // bg-raised, selected row
-    readonly property color cText: "#D6CFC2"      // ink
-    readonly property color cMuted: "#979285"     // ink-muted
-    readonly property color cBorder: "#3D3833"    // line
-    readonly property color cRust: "#A84826"      // rust
-    readonly property color cRustText: "#D97855"  // rust-text, rust that has to be read
-    readonly property color cShadow: "#000000"    // shadow-ink
+    // Voronezh tokens from Theme.qml (night/paper)
+    readonly property color cBase: Theme.base
+    readonly property color cRaised: Theme.raised      // selected row
+    readonly property color cText: Theme.ink
+    readonly property color cMuted: Theme.muted
+    readonly property color cBorder: Theme.line
+    readonly property color cRust: Theme.rust
+    readonly property color cRustText: Theme.rustText  // rust that has to be read
+    readonly property color cShadow: Theme.shadow
 
     readonly property var modes: ["apps", "windows", "calc", "ssh"]
     readonly property var labels: ({ apps: "ПУСК", windows: "ОКНА", calc: "СЧЁТ", ssh: "SSH" })
@@ -223,7 +223,7 @@ Scope {
             height: 512
             anchors.centerIn: parent
             color: lr.cBase
-            border.width: 1
+            border.width: 2              // same heavy frame as the bar and popups
             border.color: lr.cRust
             MouseArea { anchors.fill: parent }   // swallow clicks so they don't close
 
@@ -256,7 +256,7 @@ Scope {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 40
-                    color: "#141210"                   // bg-sunken
+                    color: Theme.sunken
                     border.width: 1
                     border.color: lr.cBorder
                     RowLayout {
@@ -271,7 +271,7 @@ Scope {
                             onTextChanged: lr.query = text
                             color: lr.cText
                             selectionColor: lr.cRust
-                            selectedTextColor: "#F4EEE4"   // ink-on-accent
+                            selectedTextColor: Theme.onAccent
                             font.family: lr.fontFamily
                             font.pixelSize: lr.fontPixelSize
                             renderType: Text.NativeRendering
