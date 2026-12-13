@@ -36,7 +36,7 @@ let
     lichen_bright  = "AAB0A6";
     text_bright    = "E8E1D4";
 
-    # deeper grounds and strong/weak shades (from ashell config.toml)
+    # deeper grounds and strong/weak shades (from the former ashell config.toml)
     base_weak      = "141210";
     base_weakest   = "0F0D0C";
     rust_strong    = "C25530";

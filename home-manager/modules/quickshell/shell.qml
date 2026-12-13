@@ -24,9 +24,13 @@ ShellRoot {
 
     // ---- appearance ----
     readonly property real uiScale: 1.5            // used for button sizes only
-    // This font is built on a 14px grid, so it is sharpest at multiples of 14
-    // (14, 28). 20 is what you chose; if it looks soft, try 14 or 28.
-    readonly property int fontSize: 20
+    // >>> CLAUDE CHANGED (2026-12-13): crisp pixel sizes >>>
+    // PxPlus IBM VGA 8x14 is drawn on a 16px em (1600 units, 100 per pixel),
+    // so it is sharp at 16 / 32 / 48 / 64px, not at multiples of 14.
+    // Sizes used: small 16 (default text), medium 32, large 48.
+    // (claude: was fontSize 20, with a comment about a 14px grid)
+    readonly property int fontSize: 16
+    // <<< END CLAUDE CHANGED <<<
     readonly property int barHeight: 50
     readonly property string fontFamily: "PxPlus IBM VGA 8x14"
 
@@ -952,7 +956,7 @@ ShellRoot {
                                 anchors.centerIn: parent
                                 text: "♪"
                                 color: root.cMuted
-                                font.pixelSize: 56
+                                font.pixelSize: 48   // CLAUDE CHANGED (2026-12-13): large, crisp; was 56
                                 visible: cover.status !== Image.Ready
                             }
                         }
@@ -979,7 +983,7 @@ ShellRoot {
                             BarText {
                                 Layout.fillWidth: true
                                 text: root.player ? (root.player.trackTitle || "—") : "Ничего не играет"
-                                font.pixelSize: 28
+                                font.pixelSize: 32   // CLAUDE CHANGED (2026-12-13): medium, crisp; was 28
                                 elide: Text.ElideRight
                             }
                             BarText {
@@ -1098,7 +1102,7 @@ ShellRoot {
                             BarText {
                                 text: Qt.formatTime(clock.date, "HH:mm")
                                 color: root.cRust
-                                font.pixelSize: 56   // 4 x 14: stays sharp
+                                font.pixelSize: 48   // CLAUDE CHANGED (2026-12-13): large, crisp (3 x 16); was 56 "4 x 14"
                             }
                             BarText { text: root.dayStr; color: root.cMuted }
 

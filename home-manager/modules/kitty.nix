@@ -9,7 +9,11 @@ let v = import ../voronezh.nix; in
 
     font = {
       name = "PxPlus IBM VGA 8x14";
-      size = 16.0;
+      # >>> CLAUDE CHANGED (2026-12-13): crisp pixel size >>>
+      # PxPlus IBM VGA 8x14 is drawn on a 16px em: sharp only at 16/32/48px.
+      # 12pt = 16px at 96 dpi (small). Use 24.0 (32px, medium) if too small.
+      size = 12.0; # claude: was 16.0 (about 21px, off-grid, fuzzy)
+      # <<< END CLAUDE CHANGED <<<
     };
 
     settings = {

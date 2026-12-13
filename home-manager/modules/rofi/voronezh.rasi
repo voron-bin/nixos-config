@@ -1,5 +1,8 @@
 * {
-    font:                        "PxPlus IBM VGA 8x14 16";
+    /* >>> CLAUDE CHANGED (2026-12-13): crisp pixel size. 12pt = 16px (small);
+       the pixel font is sharp only at 16/32/48px. Was "... 16" (about 21px). >>> */
+    font:                        "PxPlus IBM VGA 8x14 12";
+    /* <<< END CLAUDE CHANGED <<< */
 
     /* Voronezh palette */
     base-dark:                   #1C1917;

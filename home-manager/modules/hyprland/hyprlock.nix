@@ -48,7 +48,7 @@ in {
         {
           text = "cmd[update:60000] LC_TIME=ru_RU.utf8 date '+%A, %d %B'";
           color = palette.text_muted;
-          font_size = 20;
+          font_size = 32; # CLAUDE CHANGED (2026-12-13): medium, crisp (2 x 16px); was 20
           font_family = "PxPlus IBM VGA 8x14";
           position = "0, 80";
           halign = "center";
