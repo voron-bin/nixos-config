@@ -65,7 +65,7 @@ Scope {
 
     // ---- matching: prefix > word start > substring > in-order letters ----
     function score(text, q) {
-        if (!text) return -1;
+        if (typeof text !== "string" || text === "") return -1;
         const t = text.toLowerCase();
         const i = t.indexOf(q);
         if (i === 0) return 100;
@@ -85,7 +85,9 @@ Scope {
             let s = q === "" ? 0 : -1;
             if (q !== "") for (const [k, w] of keys) {
                 const v = it[k];
-                for (const x of (Array.isArray(v) ? v : [v])) s = Math.max(s, score(x, q) * w);
+                // keywords arrive as a Qt string list, not a JS array: copy it with Array.from
+                const vals = (v === undefined || v === null) ? [] : (typeof v === "string" ? [v] : Array.from(v));
+                for (const x of vals) s = Math.max(s, score(String(x), q) * w);
             }
             return { it: it, s: s };
         }).filter(r => r.s >= 0)                     // no match, no row
