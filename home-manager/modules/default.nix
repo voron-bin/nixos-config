@@ -13,5 +13,8 @@
     ./cursor.nix
     ./python.nix
     ./firefox/firefox.nix
+    # >>> CLAUDE ADDED (2026-12-13): desktop-wide night/paper switch >>>
+    ./voronezh-theme.nix
+    # <<< END CLAUDE ADDED <<<
   ];
 }

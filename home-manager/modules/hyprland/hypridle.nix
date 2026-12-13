@@ -7,7 +7,9 @@
         after_sleep_cmd = "hyprctl dispatch dpms on";
         ignore_dbus_inhibit = false;
         ignore_systemd_inhibit = false;
-	lock_cmd = "pidof hyprlock || hyprlock";
+	# >>> CLAUDE CHANGED (2026-12-13): voronezh-lock picks the night/paper lock screen >>>
+	lock_cmd = "pidof hyprlock || voronezh-lock"; # claude: was "pidof hyprlock || hyprlock"
+	# <<< END CLAUDE CHANGED <<<
       };
 
       listener = [

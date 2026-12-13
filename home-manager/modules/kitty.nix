@@ -1,7 +1,33 @@
 { pkgs, ... }:
 
 # >>> CLAUDE ADDED (2026-12-13): shared Voronezh palette >>>
-let v = import ../voronezh.nix; in
+let
+  v = import ../voronezh.nix;
+  # (added for night/paper) the same colour slots as `settings` below, for one palette
+  kittyColors = p: ''
+    background ${p.hex.base}
+    foreground ${p.hex.text}
+    selection_background ${p.hex.rust}
+    selection_foreground ${p.hex.text_on_accent}
+    cursor ${p.hex.text}
+    color0 ${if p.c.base == "1C1917" then p.hex.base else p.hex.text}
+    color8 ${if p.c.base == "1C1917" then p.hex.border else p.hex.text_secondary}
+    color1 ${p.hex.rust}
+    color9 ${p.hex.warning}
+    color2 ${p.hex.success}
+    color10 ${p.hex.success_bright}
+    color3 ${p.hex.ochre}
+    color11 ${p.hex.ochre_bright}
+    color4 ${p.hex.steel}
+    color12 ${p.hex.steel_bright}
+    color5 ${p.hex.umber}
+    color13 ${p.hex.umber_bright}
+    color6 ${p.hex.lichen}
+    color14 ${p.hex.lichen_bright}
+    color7 ${if p.c.base == "1C1917" then p.hex.text else p.hex.border}
+    color15 ${if p.c.base == "1C1917" then p.hex.text_bright else p.hex.surface_raised}
+  '';
+in
 # <<< END CLAUDE ADDED <<<
 {
   programs.kitty = {
@@ -58,4 +84,14 @@ let v = import ../voronezh.nix; in
       # <<< END CLAUDE CHANGED <<<
     };
   };
+
+  # >>> CLAUDE ADDED (2026-12-13): night/paper switching >>>
+  # kitty 0.38+ picks these up by itself and swaps them live when the desktop's
+  # dark/light preference changes (voronezh-theme sets it, see voronezh-theme.nix).
+  # dark = night, light = paper; no preference = night. The colours in `settings`
+  # above stay as the fallback.
+  xdg.configFile."kitty/dark-theme.auto.conf".text = kittyColors v.night;
+  xdg.configFile."kitty/no-preference-theme.auto.conf".text = kittyColors v.night;
+  xdg.configFile."kitty/light-theme.auto.conf".text = kittyColors v.paper;
+  # <<< END CLAUDE ADDED <<<
 }

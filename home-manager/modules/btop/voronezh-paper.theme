@@ -1,0 +1,28 @@
+# >>> CLAUDE ADDED THIS WHOLE FILE (2026-12-13): paper (light) version of voronezh.theme >>>
+# Same slots as voronezh.theme, design system "paper" tokens. Text colours reach
+# 4.5:1 on the parchment ground. voronezh-theme links the right one into place.
+theme[main_bg]="#EDE3C8"
+theme[main_fg]="#1C1917"
+theme[title]="#1C1917"
+theme[hi_fg]="#A84826"
+theme[selected_bg]="#FBF7EC"
+theme[selected_fg]="#1C1917"
+theme[inactive_fg]="#696459"
+theme[graph_text]="#715B2E"
+theme[meter_bg]="#CDC4B2"
+theme[proc_misc]="#715B2E"
+theme[cpu_box]="#CDC4B2"
+theme[mem_box]="#CDC4B2"
+theme[net_box]="#CDC4B2"
+theme[proc_box]="#CDC4B2"
+theme[div_line]="#CDC4B2"
+theme[temp_start]="#626752"
+theme[temp_mid]="#715B2E"
+theme[temp_end]="#A84826"
+theme[cpu_start]="#5F656B"
+theme[cpu_mid]="#715B2E"
+theme[cpu_end]="#A84826"
+theme[free_start]="#626752"
+theme[free_mid]="#715B2E"
+theme[free_end]="#A84826"
+# <<< END CLAUDE ADDED FILE <<<

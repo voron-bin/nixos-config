@@ -48,11 +48,49 @@ let
     success_strong = "8F9579";
     success_weak   = "5F6451";
   };
-  mapAll = f: builtins.mapAttrs (_: f) c;
-in {
-  inherit c;
-  hex  = mapAll (x: "#${x}");
-  rgb  = mapAll (x: "rgb(${x})");
-  rgba = mapAll (x: "rgba(${x}FF)");
+  # Paper (light) theme, added 2026-12-13 for the night/paper switch.
+  # Same names as above, tuned for the parchment ground #EDE3C8: every colour
+  # used as text reaches 4.5:1 on it (design system "paper" tokens; the extra
+  # terminal shades were darkened along their own hue until they passed).
+  paper = c // {
+    base           = "EDE3C8";
+    surface        = "F5EEDB";
+    surface_raised = "FBF7EC";
+    border         = "CDC4B2";
+    text           = "1C1917";
+    text_muted     = "8A8477"; # decorative only, as in night
+    shadow         = "1C1917";
+    text_secondary = "696459"; # 4.6:1
+    steel          = "5F656B"; # 4.6:1
+    ochre          = "715B2E"; # 5.1:1
+    warning        = "BD2D2C"; # 4.6:1
+    success        = "626752"; # 4.6:1
+    success_bright = "515541";
+    ochre_bright   = "694E20";
+    steel_bright   = "4E535A";
+    umber          = "805644";
+    umber_bright   = "704A3D";
+    lichen         = "5B615A";
+    lichen_bright  = "4F554B";
+    text_bright    = "0F0D0C";
+    base_weak      = "E6DCC0";
+    base_weakest   = "DDD2B4";
+    line_strong    = "6B7278";
+  };
+  # rust (A84826, 4.5:1 on parchment), brick and text_on_accent stay as in night.
+
+  forms = pal: {
+    c    = pal;
+    hex  = builtins.mapAttrs (_: x: "#${x}") pal;
+    rgb  = builtins.mapAttrs (_: x: "rgb(${x})") pal;
+    rgba = builtins.mapAttrs (_: x: "rgba(${x}FF)") pal;
+  };
+  night = forms (c // { line_strong = "6E757B"; });
+in
+# Top level stays the night palette, so existing `v.hex.rust` uses are unchanged.
+# `v.night` and `v.paper` give the same shape for each theme.
+forms c // {
+  night = night;
+  paper = forms paper;
 }
 # <<< END CLAUDE ADDED FILE <<<

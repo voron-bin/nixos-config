@@ -1755,7 +1755,7 @@ ShellRoot {
                         MenuBtn {
                             Layout.fillWidth: true
                             label: "БЛОК"
-                            onActivated: { panel.open = ""; Quickshell.execDetached(["hyprlock"]); }
+                            onActivated: { panel.open = ""; Quickshell.execDetached(["voronezh-lock"]); }   // CLAUDE CHANGED (2026-12-13): night/paper lock screen; was ["hyprlock"]
                         }
                         MenuBtn {
                             Layout.fillWidth: true

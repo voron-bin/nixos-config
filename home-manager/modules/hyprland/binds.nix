@@ -144,7 +144,10 @@ in
       # log out of session (go back to display manager)
       (bind "SUPER + E" "hl.dsp.exit()")
       # lock screen
-      (bind "SUPER + L" (exec "hyprlock"))
+      # >>> CLAUDE CHANGED (2026-12-13): night/paper lock screen >>>
+      # claude: was  (bind "SUPER + L" (exec "hyprlock"))
+      (bind "SUPER + L" (exec "voronezh-lock"))
+      # <<< END CLAUDE CHANGED <<<
 
       # ---mouse binds---
       # Move/resize windows with SUPER + LMB/RMB and dragging
