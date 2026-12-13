@@ -19,6 +19,7 @@ let
     border         = "3D3833";
     text           = "D6CFC2";
     text_muted     = "7A7568";
+    shadow         = "000000"; # hard offset shadows in dark mode (Boris, 2026-12-13)
     text_on_accent = "F4EEE4"; # text on rust fills: 5.0:1 (design system ink-on-accent)
     text_secondary = "979285"; # readable muted text: 4.5:1 or better on base/surface/raised (design system ink-muted)
     steel          = "6B7278";

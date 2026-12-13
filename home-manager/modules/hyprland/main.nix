@@ -157,9 +157,19 @@ in
           dim_inactive = true;
           dim_strength = 0.2;
 
+          # >>> CLAUDE CHANGED (2026-12-13): Voronezh hard offset shadow >>>
+          # sharp = true draws a flat rectangle (no blur); range = 0 makes it the
+          # window's own size; offset pushes it 4px down-right. Checked against
+          # Hyprland 0.57.2 source (decoration:shadow:sharp / offset / range).
+          # (claude: was  shadow = { enabled = false; };)
           shadow = {
-            enabled = false;
+            enabled = true;
+            sharp = true;
+            range = 0;
+            offset = "4 4";
+            color = (import ../../voronezh.nix).rgb.shadow;
           };
+          # <<< END CLAUDE CHANGED <<<
 
           blur = {
             enabled = false;
