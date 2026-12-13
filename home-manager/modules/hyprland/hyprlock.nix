@@ -3,16 +3,20 @@
 
 let
   # Define your Voronezh Palette once here
+  # >>> CLAUDE CHANGED (2026-12-13): values now come from ../../voronezh.nix >>>
+  # Same names and the same colours as before; only the source moved.
+  v = import ../../voronezh.nix;
   palette = {
-    base_dark     = "rgba(1C1917FF)";
-    surface       = "rgba(262320FF)";
-    border_muted  = "rgba(3D3833FF)";
-    text_primary  = "rgba(D6CFC2FF)";
-    text_muted    = "rgba(7A7568FF)";
-    rust          = "rgba(A84826FF)";
-    warning_red   = "rgba(C8302EFF)";
-    ochre         = "rgba(B89650FF)"; # Added for check_color
+    base_dark     = v.rgba.base;        # claude: was "rgba(1C1917FF)"
+    surface       = v.rgba.surface;     # claude: was "rgba(262320FF)"
+    border_muted  = v.rgba.border;      # claude: was "rgba(3D3833FF)"
+    text_primary  = v.rgba.text;        # claude: was "rgba(D6CFC2FF)"
+    text_muted    = v.rgba.text_muted;  # claude: was "rgba(7A7568FF)"
+    rust          = v.rgba.rust;        # claude: was "rgba(A84826FF)"
+    warning_red   = v.rgba.warning;     # claude: was "rgba(C8302EFF)"
+    ochre         = v.rgba.ochre;       # Added for check_color   (claude: was "rgba(B89650FF)")
   };
+  # <<< END CLAUDE CHANGED <<<
 in {
 
   programs.hyprlock = {

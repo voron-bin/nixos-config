@@ -1,5 +1,8 @@
 { pkgs, ... }:
 
+# >>> CLAUDE ADDED (2026-12-13): shared Voronezh palette >>>
+let v = import ../voronezh.nix; in
+# <<< END CLAUDE ADDED <<<
 {
   programs.kitty = {
     enable = true;
@@ -10,43 +13,45 @@
     };
 
     settings = {
+      # >>> CLAUDE CHANGED (2026-12-13): colours below read from ../voronezh.nix; old values kept in "was" comments >>>
       # Base Application Colors
-      background = "#1c1917";
-      foreground = "#d6cfc2";
-      selection_background = "#a84826";
-      selection_foreground = "#1c1917";
+      background = v.hex.base; # claude: was "#1c1917"
+      foreground = v.hex.text; # claude: was "#d6cfc2"
+      selection_background = v.hex.rust; # claude: was "#a84826"
+      selection_foreground = v.hex.base; # claude: was "#1c1917"
 
       # Black
-      color0  = "#1c1917";
-      color8  = "#3d3833";
+      color0  = v.hex.base; # claude: was "#1c1917"
+      color8  = v.hex.border; # claude: was "#3d3833"
 
       # Red
-      color1  = "#a84826";
-      color9  = "#c8302e";
+      color1  = v.hex.rust; # claude: was "#a84826"
+      color9  = v.hex.warning; # claude: was "#c8302e"
 
       # Green
-      color2  = "#7a8066";
-      color10 = "#9ba285";
+      color2  = v.hex.success; # claude: was "#7a8066"
+      color10 = v.hex.success_bright; # claude: was "#9ba285"
 
       # Yellow
-      color3  = "#b89650";
-      color11 = "#d4b070";
+      color3  = v.hex.ochre; # claude: was "#b89650"
+      color11 = v.hex.ochre_bright; # claude: was "#d4b070"
 
       # Blue
-      color4  = "#6b7278";
-      color12 = "#8a9199";
+      color4  = v.hex.steel; # claude: was "#6b7278"
+      color12 = v.hex.steel_bright; # claude: was "#8a9199"
 
       # Magenta
-      color5  = "#8b5e4a";
-      color13 = "#ab7866";
+      color5  = v.hex.umber; # claude: was "#8b5e4a"
+      color13 = v.hex.umber_bright; # claude: was "#ab7866"
 
       # Cyan
-      color6  = "#8b9289";
-      color14 = "#aab0a6";
+      color6  = v.hex.lichen; # claude: was "#8b9289"
+      color14 = v.hex.lichen_bright; # claude: was "#aab0a6"
 
       # White
-      color7  = "#d6cfc2";
-      color15 = "#e8e1d4";
+      color7  = v.hex.text; # claude: was "#d6cfc2"
+      color15 = v.hex.text_bright; # claude: was "#e8e1d4"
+      # <<< END CLAUDE CHANGED <<<
     };
   };
 }

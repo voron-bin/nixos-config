@@ -139,8 +139,10 @@ in
         general = {
           border_size = 1;
           # dotted names nest in Lua: general.col.active_border
-          col.active_border = "rgb(A84826)";
-          col.inactive_border = "rgb(3D3833)";
+          # >>> CLAUDE CHANGED (2026-12-13): colours read from ../../voronezh.nix >>>
+          col.active_border = (import ../../voronezh.nix).rgb.rust; # claude: was "rgb(A84826)"
+          col.inactive_border = (import ../../voronezh.nix).rgb.border; # claude: was "rgb(3D3833)"
+          # <<< END CLAUDE CHANGED <<<
           gaps_in = 4;
           gaps_out = 8;
 

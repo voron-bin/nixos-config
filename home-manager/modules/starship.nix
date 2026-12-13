@@ -1,5 +1,8 @@
 { pkgs, ... }:
 
+# >>> CLAUDE ADDED (2026-12-13): shared Voronezh palette >>>
+let v = import ../voronezh.nix; in
+# <<< END CLAUDE ADDED <<<
 {
   programs.starship = {
     enable = true;
@@ -8,18 +11,20 @@
       add_newline = false;
       palette = "voronezh";
 
+      # >>> CLAUDE CHANGED (2026-12-13): colours below read from ../voronezh.nix; old values kept in "was" comments >>>
       palettes.voronezh = {
-        base       = "#1C1917";
-        surface    = "#262320";
-        text       = "#D6CFC2";
-        text_muted = "#7A7568";
-        rust       = "#A84826";
-        brick      = "#7A2E1F";
-        ochre      = "#B89650";
-        steel      = "#6B7278";
-        warning    = "#C8302E";
-        success    = "#7A8066";
+        base       = v.hex.base; # claude: was "#1C1917"
+        surface    = v.hex.surface; # claude: was "#262320"
+        text       = v.hex.text; # claude: was "#D6CFC2"
+        text_muted = v.hex.text_muted; # claude: was "#7A7568"
+        rust       = v.hex.rust; # claude: was "#A84826"
+        brick      = v.hex.brick; # claude: was "#7A2E1F"
+        ochre      = v.hex.ochre; # claude: was "#B89650"
+        steel      = v.hex.steel; # claude: was "#6B7278"
+        warning    = v.hex.warning; # claude: was "#C8302E"
+        success    = v.hex.success; # claude: was "#7A8066"
       };
+      # <<< END CLAUDE CHANGED <<<
 
       username = {
         show_always = true;
