@@ -48,6 +48,12 @@ let
       | rofi -dmenu -p "КЛАВИШИ" >/dev/null
   '';
 
+  # >>> CLAUDE ADDED (2026-12-13): open the Quickshell launcher (quickshell/Launcher.qml) >>>
+  # -p must name the same folder the bar runs from, so ipc finds that instance.
+  # ../quickshell gives the same store path as ./. in quickshell.nix (checked).
+  launcher = mode: "${pkgs.quickshell}/bin/quickshell ipc -p ${../quickshell} call launcher toggle ${mode}";
+  # <<< END CLAUDE ADDED <<<
+
   # Each helper returns one hl.bind(keys, dispatcher[, flags]) call
   bind = keys: action: { _args = [ keys (mk action) ]; };
   bindf = keys: action: flags: { _args = [ keys (mk action) flags ]; };
@@ -105,8 +111,10 @@ in
       # ---program launching---
       (bind "SUPER + T" (exec "kitty"))
       (bind "SUPER + F" (exec "kitty -e sh -c 'ranger'"))
-      # launch rofi (to launch another app)
-      (bind "SUPER + space" (exec "rofi -show drun"))
+      # >>> CLAUDE CHANGED (2026-12-13): Quickshell launcher instead of rofi >>>
+      # claude: was  (bind "SUPER + space" (exec "rofi -show drun"))
+      (bind "SUPER + space" (exec (launcher "apps")))
+      # <<< END CLAUDE CHANGED <<<
       (bind "SUPER + B" (exec "firefox"))
       # hyprshot to satty
       (bind "SUPER + K" (exec "hyprshot --mode region --raw | satty --filename -"))
@@ -116,15 +124,21 @@ in
 
       # ---rofi extras---
       # window switcher
-      (bind "ALT + Tab" (exec "rofi -show window"))
+      # >>> CLAUDE CHANGED (2026-12-13): Quickshell launcher, windows mode >>>
+      # claude: was  (bind "ALT + Tab" (exec "rofi -show window"))
+      (bind "ALT + Tab" (exec (launcher "windows")))
+      # <<< END CLAUDE CHANGED <<<
       # clipboard history
       (bind "SUPER + C" (exec "${clipboard}"))
       # wallpaper picker
       (bind "SUPER + W" (exec "${wallpick}"))
       # keybind cheat sheet
       (bind "SUPER + SHIFT + slash" (exec "${cheatsheet}"))
-      # calculator (needs rofi-calc, see rofi.nix)
-      (bind "SUPER + equal" (exec "rofi -show calc -modi calc -no-show-match -no-sort"))
+      # calculator
+      # >>> CLAUDE CHANGED (2026-12-13): Quickshell launcher, calc mode (qalc) >>>
+      # claude: was  (bind "SUPER + equal" (exec "rofi -show calc -modi calc -no-show-match -no-sort"))
+      (bind "SUPER + equal" (exec (launcher "calc")))
+      # <<< END CLAUDE CHANGED <<<
 
       # ---session control---
       # log out of session (go back to display manager)

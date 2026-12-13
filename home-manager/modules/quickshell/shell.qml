@@ -545,6 +545,14 @@ ShellRoot {
         }
     }
 
+    // >>> CLAUDE ADDED (2026-12-13): app / window / calc / SSH launcher, see Launcher.qml >>>
+    Launcher {
+        id: launcher
+        fontFamily: root.fontFamily
+        fontPixelSize: root.fontSize
+    }
+    // <<< END CLAUDE ADDED <<<
+
     // ---- one bar per active monitor ----
     Variants {
         model: Quickshell.screens
@@ -674,7 +682,10 @@ ShellRoot {
                         text: "ПУСК"
                         color: root.cRust
                         HoverArea {
-                            onClicked: Quickshell.execDetached(["rofi", "-show", "drun"])
+                            // >>> CLAUDE CHANGED (2026-12-13): open the Quickshell launcher >>>
+                            // claude: was  onClicked: Quickshell.execDetached(["rofi", "-show", "drun"])
+                            onClicked: launcher.open("apps")
+                            // <<< END CLAUDE CHANGED <<<
                         }
                     }
 
