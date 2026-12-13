@@ -54,7 +54,7 @@ ShellRoot {
     readonly property color cLineStrong: Theme.lineStrong
     readonly property color cShadow: Theme.shadow
     // floating bar and hard shadows (design system shadow-hard = 4px)
-    readonly property int barFontSize: fontSize     // bar text: back to the normal size (Boris); was 32 for a day
+    readonly property int barFontSize: 20           // bar text: Boris's original 20px (off the 16px grid, so slightly soft); popups stay 16
     readonly property int barGap: 8                 // bar floats this far from the screen edges
     readonly property int shadowOff: 4
     // <<< END CLAUDE CHANGED <<<
