@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import Quickshell.Services.Notifications
 import Quickshell.Services.Pipewire
+import qs.launcher   // CLAUDE ADDED (2026-12-13): Launcher lives in quickshell/launcher/
 
 // Quickshell bar modelled on your ashell config, with Caelestia-style panels:
 //   left:   [launcher, workspaces А-К] [window title]
@@ -53,6 +54,7 @@ ShellRoot {
     readonly property color cSurface: Theme.surface
     readonly property color cLineStrong: Theme.lineStrong
     readonly property color cShadow: Theme.shadow
+    readonly property color cRaised: Theme.raised   // CLAUDE ADDED (2026-12-14): hovered/selected bar items
     // floating bar and hard shadows (design system shadow-hard = 4px)
     readonly property int barFontSize: 20           // bar text: Boris's original 20px (off the 16px grid, so slightly soft); popups stay 16
     readonly property int barGap: 8                 // bar floats this far from the screen edges
@@ -293,8 +295,9 @@ ShellRoot {
     component BarLabel: BarText { font.pixelSize: root.barFontSize }
     // Put inside a Rectangle: draws a solid offset shadow behind it (z -1 = under the parent)
     component HardShadow: Rectangle {
-        x: root.shadowOff
-        y: root.shadowOff
+        property int off: root.shadowOff   // CLAUDE ADDED (2026-12-14): 2 for small selections, 3 buttons, 4 panels
+        x: off                             // CLAUDE CHANGED (2026-12-14): was root.shadowOff
+        y: off                             // CLAUDE CHANGED (2026-12-14): was root.shadowOff
         z: -1
         width: parent.width
         height: parent.height
@@ -309,13 +312,21 @@ ShellRoot {
         anchors.margins: -8
         z: -1                       // keeps the highlight behind the text
         hoverEnabled: true
+        // >>> CLAUDE CHANGED (2026-12-14): hovered or held (its popup is open) = raised
+        // box with a 1px frame and a 2px hard shadow, like a selected item >>>
+        // claude: was  color: root.cHover; opacity: parent.containsMouse ? 1 : 0 (no frame, no shadow)
+        property bool held: false
 
         Rectangle {
             anchors.fill: parent
-            color: root.cHover
-            opacity: parent.containsMouse ? 1 : 0
+            color: root.cRaised
+            border.width: 1
+            border.color: root.cLineStrong
+            opacity: (parent.containsMouse || parent.held) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 120 } }
+            HardShadow { off: 2 }
         }
+        // <<< END CLAUDE CHANGED <<<
     }
 
     // bordered button; set confirm: true to require a second click (for reboot/shutdown)
@@ -330,7 +341,12 @@ ShellRoot {
 
         implicitWidth: lbl.implicitWidth + 28
         implicitHeight: lbl.implicitHeight + 12
-        color: (ma.pressed || mb.flash) ? root.cRust : (ma.containsMouse ? root.cHover : "transparent")
+        // >>> CLAUDE CHANGED (2026-12-14): solid face with a 3px hard shadow; a press
+        // moves the button onto its shadow. claude: was  ... : (ma.containsMouse ? root.cHover : "transparent")
+        color: (ma.pressed || mb.flash) ? root.cRust : (ma.containsMouse ? root.cRaised : root.cSurface)
+        transform: Translate { x: ma.pressed ? 3 : 0; y: ma.pressed ? 3 : 0 }
+        HardShadow { off: 3; visible: !ma.pressed }
+        // <<< END CLAUDE CHANGED <<<
         border.width: 1
         border.color: mb.active ? root.cRust : (ma.containsMouse ? root.cMuted : root.cLineStrong)   // CLAUDE CHANGED (2026-12-13): was root.cBorder
 
@@ -583,7 +599,7 @@ ShellRoot {
         }
     }
 
-    // >>> CLAUDE ADDED (2026-12-13): app / window / calc / SSH launcher, see Launcher.qml >>>
+    // >>> CLAUDE ADDED (2026-12-13): launcher, see launcher/Launcher.qml >>>
     Launcher {
         id: launcher
         fontFamily: root.fontFamily
@@ -738,6 +754,7 @@ ShellRoot {
                             // >>> CLAUDE CHANGED (2026-12-13): open the Quickshell launcher >>>
                             // claude: was  onClicked: Quickshell.execDetached(["rofi", "-show", "drun"])
                             onClicked: launcher.open("apps")
+                            held: launcher.shown   // CLAUDE ADDED (2026-12-14): raised while the launcher is open
                             // <<< END CLAUDE CHANGED <<<
                         }
                     }
@@ -760,9 +777,14 @@ ShellRoot {
                                 Layout.preferredWidth: Math.round(22 * root.uiScale)
                                 Layout.preferredHeight: Math.round(18 * root.uiScale)
                                 Layout.alignment: Qt.AlignVCenter
-                                color: isFocused ? root.cRust : (wsMa.containsMouse ? root.cHover : "transparent")
+                                // >>> CLAUDE CHANGED (2026-12-14): focused or hovered = 2px hard shadow;
+                                // hover is a raised box with a frame. claude: was  ... (wsMa.containsMouse ? root.cHover : "transparent")
+                                // and border  ... (isFocused ? root.cRust : "transparent")
+                                color: isFocused ? root.cRust : (wsMa.containsMouse ? root.cRaised : "transparent")
                                 border.width: 1
-                                border.color: isUrgent ? root.cDanger : (isFocused ? root.cRust : "transparent")
+                                border.color: isUrgent ? root.cDanger : (isFocused ? root.cRust : (wsMa.containsMouse ? root.cLineStrong : "transparent"))
+                                HardShadow { off: 2; visible: wsBtn.isFocused || wsMa.containsMouse }
+                                // <<< END CLAUDE CHANGED <<<
 
                                 BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                                     anchors.centerIn: parent
@@ -865,7 +887,8 @@ ShellRoot {
                     text: root.dnd ? "УВД --" : "УВД " + history.count
                     color: (root.dnd || history.count === 0) ? root.cMuted : root.cText
                     HoverArea {
-                        onEntered: panel.hoverIn("notif")
+                        held: panel.open === "notif"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
+                            onEntered: panel.hoverIn("notif")
                         onExited: panel.hoverOut("notif")
                     }
                 }
@@ -880,6 +903,7 @@ ShellRoot {
                         text: root.dateStr
                         color: panel.open === "dash" ? root.cRustText : root.cText   // CLAUDE CHANGED: was cRust
                         HoverArea {
+                            held: panel.open === "dash"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("dash")
                             onExited: panel.hoverOut("dash")
                         }
@@ -912,6 +936,7 @@ ShellRoot {
                         id: volT
                         text: root.volText
                         HoverArea {
+                            held: panel.open === "control"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("control")
                             onExited: panel.hoverOut("control")
                             onClicked: if (root.sink?.audio) root.sink.audio.muted = !root.sink.audio.muted
@@ -924,6 +949,7 @@ ShellRoot {
                         visible: panel.showMicNet
                         text: root.micText
                         HoverArea {
+                            held: panel.open === "control"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("control")
                             onExited: panel.hoverOut("control")
                             onClicked: if (root.source?.audio) root.source.audio.muted = !root.source.audio.muted
@@ -938,6 +964,7 @@ ShellRoot {
                         color: panel.open === "net" ? root.cRustText   // CLAUDE CHANGED: was cRust
                              : (root.netType === "none" ? root.cMuted : root.cText)
                         HoverArea {
+                            held: panel.open === "net"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("net")
                             onExited: panel.hoverOut("net")
                         }
@@ -951,6 +978,7 @@ ShellRoot {
                         color: (root.battery <= 15 && !root.charging) ? root.cDangerText   // CLAUDE CHANGED: was cDanger
                              : (root.battery <= 30 && !root.charging ? root.cWarn : root.cText)
                         HoverArea {
+                            held: panel.open === "bat"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("bat")
                             onExited: panel.hoverOut("bat")
                         }
@@ -966,6 +994,7 @@ ShellRoot {
                             item.fontPixelSize = root.barFontSize;   // CLAUDE CHANGED (2026-12-13): was root.fontSize
                         }
                         HoverArea {
+                            held: panel.open === "bluetooth"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("bluetooth")
                             onExited: panel.hoverOut("bluetooth")
                         }
@@ -978,7 +1007,8 @@ ShellRoot {
                     text: "ПИТ"
                     color: panel.open === "session" ? root.cWarn : root.cRustText   // CLAUDE CHANGED: was cRust
                     HoverArea {
-                        onEntered: panel.hoverIn("session")
+                        held: panel.open === "session"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
+                            onEntered: panel.hoverIn("session")
                         onExited: panel.hoverOut("session")
                     }
                 }

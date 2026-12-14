@@ -14,6 +14,11 @@
     # >>> CLAUDE ADDED (2026-12-13): qalc, for the launcher's calc mode (Launcher.qml) >>>
     libqalculate
     # <<< END CLAUDE ADDED <<<
+    # >>> CLAUDE ADDED (2026-12-14): launcher clip/wall modes (launcher/LauncherTools.qml) >>>
+    cliphist
+    wl-clipboard
+    awww
+    # <<< END CLAUDE ADDED <<<
   ];
 
   # Own systemd user service, so it doesn't depend on home-manager's

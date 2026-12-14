@@ -20,6 +20,7 @@ let
     warning_red   = t.rgba.warning;     # claude: was "rgba(C8302EFF)"
     ochre         = t.rgba.ochre;       # Added for check_color   (claude: was "rgba(B89650FF)")
     muted_hex     = t.c.text_secondary; # for the placeholder <span> below
+    shadow        = t.rgba.shadow;      # CLAUDE ADDED (2026-12-14): password field's hard shadow
   };
   lockSettings = palette: {
 
@@ -76,6 +77,23 @@ let
           valign = "center";
         }
       ];
+
+      # >>> CLAUDE ADDED (2026-12-14): hard offset shadow for the password field >>>
+      # hyprlock only draws blurred shadows, so this is a solid box the same size as
+      # the input field, 4px right and 4px down (y grows upward here), drawn under it.
+      shape = [
+        {
+          size = "320, 44";
+          color = palette.shadow;
+          rounding = 0;
+          border_size = 0;
+          position = "4, -104";
+          halign = "center";
+          valign = "center";
+          zindex = -1;
+        }
+      ];
+      # <<< END CLAUDE ADDED <<<
 
       input-field = [
         {

@@ -8,8 +8,14 @@
 //   windows ОКНА   open windows, Enter focuses one
 //   calc    СЧЁТ   qalc evaluates the input, Enter copies the answer
 //   ssh     SSH    Host lines from ~/.ssh/config, Enter opens kitty -e ssh <host>
+//   clip    БУФЕР  clipboard history         } these three live in LauncherTools.qml
+//   wall    ОБОИ   wallpapers, with previews } and replace the rofi helpers
+//   keys    КЛАВИШИ key binds                }
 // Keys: Up/Down or Ctrl+K/J move, Enter runs, Esc or a click outside closes.
 // Needs: qalc (libqalculate, quickshell.nix) and wl-copy (wl-clipboard, hyprland/binds.nix).
+// Lives in quickshell/launcher/ with LauncherTools.qml; shell.qml loads it with
+// `import qs.launcher`, and `import qs` here gives Theme from the folder above.
+import qs
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -33,8 +39,16 @@ Scope {
     readonly property color cRustText: Theme.rustText  // rust that has to be read
     readonly property color cShadow: Theme.shadow
 
-    readonly property var modes: ["apps", "windows", "calc", "ssh"]
-    readonly property var labels: ({ apps: "ПУСК", windows: "ОКНА", calc: "СЧЁТ", ssh: "SSH" })
+    readonly property var modes: ["apps", "windows", "calc", "ssh", "clip", "wall", "keys"]
+    readonly property var labels: ({ apps: "ПУСК", windows: "ОКНА", calc: "СЧЁТ", ssh: "SSH",
+                                     clip: "БУФЕР", wall: "ОБОИ", keys: "КЛАВИШИ" })
+
+    LauncherTools { id: tools }
+    onModeChanged: {
+        if (mode === "calc") calcDelay.restart();
+        if (mode === "windows") Hyprland.refreshToplevels();
+        tools.refresh(mode);
+    }
 
     property bool shown: false
     property string mode: "apps"
@@ -49,6 +63,8 @@ Scope {
         const mon = Hyprland.focusedMonitor;
         screenObj = Quickshell.screens.find(s => s.name === mon?.name) ?? Quickshell.screens[0];
         shown = true;
+        if (mode === "windows") Hyprland.refreshToplevels();
+        tools.refresh(mode);     // same mode as last time: onModeChanged won't fire
     }
     function close() { shown = false; }
     function cycle(d) {
@@ -147,7 +163,6 @@ Scope {
         }
     }
     onQueryChanged: { sel = 0; if (mode === "calc") calcDelay.restart(); }
-    onModeChanged: if (mode === "calc") calcDelay.restart()
 
     // ---- the rows for the current mode: { title, sub, run(), id, uses } ----
     readonly property var rows: {
@@ -166,10 +181,21 @@ Scope {
             })), [["title", 1], ["sub", 0.8], ["keywords", 0.7]]);
         }
         if (mode === "windows") {
-            return rank(ToplevelManager.toplevels.values.map(t => ({
-                title: t.title || t.appId, sub: t.appId, run: () => t.activate()
-            })), [["title", 1], ["sub", 0.9]]);
+            // Hyprland's own window list, so Enter can switch to the window's workspace
+            // (the Wayland activate() used before only raised it where it was)
+            return rank(Hyprland.toplevels.values.map(t => {
+                const cls = t.lastIpcObject?.class ?? "";
+                const ws = t.workspace?.name ?? "";
+                return {
+                    title: t.title || cls, sub: cls + (ws !== "" ? "  РС " + ws : ""),
+                    run: () => Quickshell.execDetached(["hyprctl", "dispatch",
+                        'hl.dsp.focus({ window = "address:0x' + t.address + '" })'])
+                };
+            }), [["title", 1], ["sub", 0.9]]);
         }
+        if (mode === "clip") return rank(tools.clipRows, [["title", 1]]);
+        if (mode === "wall") return rank(tools.wallRows, [["title", 1]]);
+        if (mode === "keys") return rank(tools.keyRows, [["title", 1], ["sub", 0.9]]);
         if (mode === "ssh") {
             return rank(sshHosts.map(h => ({
                 title: h, sub: "ssh", id: "ssh:" + h, uses: lr.uses["ssh:" + h] ?? 0,
@@ -237,18 +263,31 @@ Scope {
                 // mode tabs: the current one in ink with a rust rule under it
                 RowLayout {
                     spacing: 24
+                    Layout.leftMargin: 6   // CLAUDE ADDED (2026-12-14): room for the tab box
+                    Layout.topMargin: 6    // CLAUDE ADDED (2026-12-14)
                     Repeater {
                         model: lr.modes
                         T {
                             required property string modelData
                             text: lr.labels[modelData]
                             color: lr.mode === modelData ? lr.cText : lr.cMuted
+                            // >>> CLAUDE CHANGED (2026-12-14): current tab = raised box, 1px frame,
+                            // 2px hard shadow, rust rule underneath. claude: was the rust rule only >>>
                             Rectangle {
-                                anchors { left: parent.left; right: parent.right; top: parent.bottom; topMargin: 2 }
-                                height: 2
-                                color: lr.cRust
+                                anchors { fill: parent; margins: -6 }
+                                z: -1
+                                color: lr.cRaised
+                                border.width: 1
+                                border.color: Theme.lineStrong
                                 visible: lr.mode === parent.modelData
+                                Rectangle { x: 2; y: 2; z: -1; width: parent.width; height: parent.height; color: lr.cShadow }
+                                Rectangle {
+                                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                    height: 2
+                                    color: lr.cRust
+                                }
                             }
+                            // <<< END CLAUDE CHANGED <<<
                             MouseArea { anchors.fill: parent; onClicked: { lr.mode = parent.modelData; input.forceActiveFocus(); } }
                         }
                     }
@@ -310,11 +349,18 @@ Scope {
                     currentIndex: lr.sel
                     onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
                     boundsBehavior: Flickable.StopAtBounds
+                    spacing: 4   // CLAUDE ADDED (2026-12-14): room for the selected row's shadow
                     delegate: Rectangle {
                         required property var modelData
                         required property int index
-                        width: list.width
-                        height: 40
+                        // >>> CLAUDE CHANGED (2026-12-14): selected row gets a 1px frame and a 2px
+                        // hard shadow. claude: was  width: list.width (no frame, no shadow) >>>
+                        width: list.width - 2
+                        border.width: index === lr.sel ? 1 : 0
+                        border.color: Theme.lineStrong
+                        Rectangle { x: 2; y: 2; z: -1; width: parent.width; height: parent.height; color: lr.cShadow; visible: index === lr.sel }
+                        // <<< END CLAUDE CHANGED <<<
+                        height: modelData.image ? 80 : 40
                         color: index === lr.sel ? lr.cRaised : "transparent"
                         // selected row: 3px rust rule on the left (design system ListItem)
                         Rectangle { width: 3; height: parent.height; color: lr.cRust; visible: index === lr.sel }
@@ -323,6 +369,18 @@ Scope {
                             anchors.leftMargin: 16
                             anchors.rightMargin: 12
                             spacing: 16
+                            // wallpaper preview, decoded at its shown size to keep memory low
+                            Image {
+                                visible: !!modelData.image
+                                source: modelData.image ?? ""
+                                Layout.preferredWidth: 112
+                                Layout.preferredHeight: 63
+                                sourceSize.width: 112
+                                sourceSize.height: 63
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                cache: false
+                            }
                             T { text: modelData.title; Layout.fillWidth: true }
                             T { text: modelData.sub ?? ""; color: lr.cMuted; Layout.maximumWidth: 260 }
                         }

@@ -46,7 +46,12 @@ Item {
         signal activated()
         implicitWidth: bl.implicitWidth + 28
         implicitHeight: bl.implicitHeight + 12
-        color: (bm.pressed || b.flash) ? np.cRust : (bm.containsMouse ? np.cHover : "transparent")
+        // >>> CLAUDE CHANGED (2026-12-14): solid face with a 3px hard shadow; a press moves
+        // the button onto its shadow. claude: was  ... (bm.containsMouse ? np.cHover : "transparent")
+        color: (bm.pressed || b.flash) ? np.cRust : (bm.containsMouse ? Theme.raised : Theme.surface)
+        transform: Translate { x: bm.pressed ? 3 : 0; y: bm.pressed ? 3 : 0 }
+        Rectangle { x: 3; y: 3; z: -1; width: parent.width; height: parent.height; color: Theme.shadow; visible: !bm.pressed }
+        // <<< END CLAUDE CHANGED <<<
         border.width: 1
         border.color: b.active ? np.cRust : (bm.containsMouse ? np.cMuted : np.cBorder)
         Timer { id: ft; interval: 180; onTriggered: b.flash = false }
@@ -194,9 +199,13 @@ Item {
                 required property var modelData
                 readonly property var n: modelData
 
-                width: list.width
+                width: list.width - 2   // CLAUDE CHANGED (2026-12-14): room for the shadow; was list.width
                 height: 34
-                color: rowMa.containsMouse ? np.cHover : "transparent"
+                // >>> CLAUDE CHANGED (2026-12-14): hovered or connected row = raised, 2px hard shadow.
+                // claude: was  color: rowMa.containsMouse ? np.cHover : "transparent"
+                color: (rowMa.containsMouse || n.inUse) ? Theme.raised : "transparent"
+                Rectangle { x: 2; y: 2; z: -1; width: parent.width; height: parent.height; color: Theme.shadow; visible: rowMa.containsMouse || n.inUse }
+                // <<< END CLAUDE CHANGED <<<
                 border.width: 1
                 border.color: n.inUse ? np.cRust : (rowMa.containsMouse ? np.cMuted : "transparent")
 

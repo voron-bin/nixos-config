@@ -48,7 +48,7 @@ let
       | rofi -dmenu -p "КЛАВИШИ" >/dev/null
   '';
 
-  # >>> CLAUDE ADDED (2026-12-13): open the Quickshell launcher (quickshell/Launcher.qml) >>>
+  # >>> CLAUDE ADDED (2026-12-13): open the Quickshell launcher (quickshell/launcher/Launcher.qml) >>>
   # -p must name the same folder the bar runs from, so ipc finds that instance.
   # ../quickshell gives the same store path as ./. in quickshell.nix (checked).
   launcher = mode: "${pkgs.quickshell}/bin/quickshell ipc -p ${../quickshell} call launcher toggle ${mode}";
@@ -128,12 +128,19 @@ in
       # claude: was  (bind "ALT + Tab" (exec "rofi -show window"))
       (bind "ALT + Tab" (exec (launcher "windows")))
       # <<< END CLAUDE CHANGED <<<
+      # >>> CLAUDE CHANGED (2026-12-14): Quickshell launcher modes (quickshell/launcher/) >>>
+      # The rofi scripts above (clipboard, wallpick, cheatsheet) are kept as a backup:
+      # swap a "claude: was" line back in to return to rofi.
       # clipboard history
-      (bind "SUPER + C" (exec "${clipboard}"))
+      # claude: was  (bind "SUPER + C" (exec "${clipboard}"))
+      (bind "SUPER + C" (exec (launcher "clip")))
       # wallpaper picker
-      (bind "SUPER + W" (exec "${wallpick}"))
+      # claude: was  (bind "SUPER + W" (exec "${wallpick}"))
+      (bind "SUPER + W" (exec (launcher "wall")))
       # keybind cheat sheet
-      (bind "SUPER + SHIFT + slash" (exec "${cheatsheet}"))
+      # claude: was  (bind "SUPER + SHIFT + slash" (exec "${cheatsheet}"))
+      (bind "SUPER + SHIFT + slash" (exec (launcher "keys")))
+      # <<< END CLAUDE CHANGED <<<
       # calculator
       # >>> CLAUDE CHANGED (2026-12-13): Quickshell launcher, calc mode (qalc) >>>
       # claude: was  (bind "SUPER + equal" (exec "rofi -show calc -modi calc -no-show-match -no-sort"))
