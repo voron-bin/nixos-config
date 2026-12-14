@@ -22,5 +22,11 @@
   };
 
   # Place the theme file into the correct directory for btop to find it
-  xdg.configFile."btop/themes/voronezh.theme".source = ./voronezh.theme;
+  # >>> CLAUDE CHANGED (2026-12-13): night/paper switching >>>
+  # Both versions are installed; voronezh-theme (voronezh-theme.nix) points
+  # themes/voronezh.theme at the current one. btop picks it up on its next start.
+  # claude: was  xdg.configFile."btop/themes/voronezh.theme".source = ./voronezh.theme;
+  xdg.configFile."btop/themes/voronezh-night.theme".source = ./voronezh.theme;
+  xdg.configFile."btop/themes/voronezh-paper.theme".source = ./voronezh-paper.theme;
+  # <<< END CLAUDE CHANGED <<<
 }

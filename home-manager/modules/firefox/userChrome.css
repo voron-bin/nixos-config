@@ -1,198 +1,449 @@
-/*
- * Voronezh Firefox theme
+/* >>> CLAUDE REWROTE THIS WHOLE FILE (2026-12-13) >>>
+ * Voronezh Firefox chrome, rewritten by Claude to the Voronezh design system
+ * (https://claude.ai/artifact/BTTfZtUkuDFVQ6X1WC8L6h). The previous version is
+ * in git history (commit before "Desktop-wide night/paper switch").
+ * Kept from it: the palette, the 3px rust rule on selected rows, square corners,
+ * hidden tab close buttons.
  *
- * Setup:
- * 1. In Firefox, go to about:config
- * 2. Set toolkit.legacyUserProfileCustomizations.stylesheets = true
- * 3. Go to about:profiles, find "Root Directory" for your default profile
- * 4. Create a folder named "chrome" inside that profile directory
- * 5. Save this file as userChrome.css inside the chrome folder
- * 6. Restart Firefox
+ * Language:
+ *   - square corners everywhere, 1px hairlines, 2px frames on floating things
+ *   - hard offset shadow (4px, no blur) on menus and panels
+ *   - selected tab = raised ground + 3px rust rule under it; selected list row =
+ *     raised ground + 3px rust rule on the left
+ *   - rust as a fill carries #F4EEE4 text; rust used as text is the -text shade
+ *   - pixel font (PxPlus IBM VGA 8x14) at 16px, its crisp size, for all chrome
  *
- * Note: Firefox updates occasionally break userChrome selectors.
- * If something looks off after a major update, the selectors may need adjustment.
+ * Night and paper: the palette below is night; the @media block swaps in paper
+ * when the desktop asks for light (voronezh-theme sets that, Firefox follows
+ * live). Requires the "System theme — auto" Firefox theme (set in firefox.nix).
+ *
+ * Setup is handled by home-manager (firefox.nix): userChrome is loaded from
+ * this file and toolkit.legacyUserProfileCustomizations.stylesheets = true.
+ * Firefox updates sometimes rename internals; most styling here goes through
+ * Firefox's own colour variables, which change less often than selectors.
  */
 
-:root {
-  --voronezh-base:           #1C1917;
-  --voronezh-surface:        #262320;
-  --voronezh-surface-raised: #2F2B27;
-  --voronezh-border:         #3D3833;
-  --voronezh-text:           #D6CFC2;
-  --voronezh-text-muted:     #7A7568;
-  --voronezh-rust:           #A84826;
-  --voronezh-brick:          #7A2E1F;
-  --voronezh-ochre:          #B89650;
-  --voronezh-warning:        #C8302E;
+/* ---------------------------------------------------------------- palette */
 
-  --toolbar-bgcolor:             var(--voronezh-surface) !important;
-  --toolbar-color:               var(--voronezh-text) !important;
-  --tabs-border-color:           var(--voronezh-border) !important;
-  --chrome-content-separator-color: var(--voronezh-border) !important;
-  --lwt-toolbarbutton-hover-background: var(--voronezh-surface-raised) !important;
-  --lwt-toolbarbutton-active-background: var(--voronezh-surface-raised) !important;
-  --lwt-selected-tab-background-color: var(--voronezh-surface-raised) !important;
-  --toolbar-field-background-color: var(--voronezh-surface) !important;
-  --toolbar-field-color: var(--voronezh-text) !important;
-  --toolbar-field-focus-background-color: var(--voronezh-surface) !important;
-  --toolbar-field-focus-border-color: var(--voronezh-rust) !important;
-  --urlbar-box-bgcolor: var(--voronezh-surface) !important;
+:root {
+  /* night (design system tokens) */
+  --vz-ground:      #1C1917;
+  --vz-surface:     #262320;
+  --vz-raised:      #2F2B27;
+  --vz-sunken:      #141210;
+  --vz-line:        #3D3833;
+  --vz-line-strong: #6E757B;
+  --vz-ink:         #D6CFC2;
+  --vz-ink-muted:   #979285;
+  --vz-rust:        #A84826;
+  --vz-rust-text:   #D97855;
+  --vz-brick:       #7A2E1F;
+  --vz-ochre-text:  #B89650;
+  --vz-alert:       #C8302E;
+  --vz-alert-text:  #DE7270;
+  --vz-on-accent:   #F4EEE4;
+  --vz-shadow:      #000000;
+  --vz-font:        "PxPlus IBM VGA 8x14", monospace;
+  --vz-size:        16px;
 }
 
-/* Main window background */
+@media (prefers-color-scheme: light) {
+  :root {
+    /* paper */
+    --vz-ground:      #EDE3C8;
+    --vz-surface:     #F5EEDB;
+    --vz-raised:      #FBF7EC;
+    --vz-sunken:      #E6DCC0;
+    --vz-line:        #CDC4B2;
+    --vz-line-strong: #6B7278;
+    --vz-ink:         #1C1917;
+    --vz-ink-muted:   #696459;
+    --vz-rust-text:   #A74726;
+    --vz-ochre-text:  #715B2E;
+    --vz-alert-text:  #BD2D2C;
+    --vz-shadow:      #1C1917;
+  }
+}
+
+/* ------------------------------------------- Firefox's own colour variables */
+
+:root {
+  /* toolbars */
+  --toolbar-bgcolor:                     var(--vz-surface) !important;
+  --toolbar-color:                       var(--vz-ink) !important;
+  --toolbar-field-background-color:      var(--vz-sunken) !important;
+  --toolbar-field-color:                 var(--vz-ink) !important;
+  --toolbar-field-border-color:          var(--vz-line-strong) !important;
+  --toolbar-field-focus-background-color: var(--vz-sunken) !important;
+  --toolbar-field-focus-color:           var(--vz-ink) !important;
+  --toolbar-field-focus-border-color:    var(--vz-rust-text) !important;
+  --toolbarbutton-border-radius:         0 !important;
+  --toolbarbutton-hover-background:      var(--vz-raised) !important;
+  --toolbarbutton-active-background:     var(--vz-rust) !important;
+  --toolbarbutton-icon-fill:             var(--vz-ink) !important;
+  --lwt-toolbarbutton-hover-background:  var(--vz-raised) !important;
+  --lwt-toolbarbutton-active-background: var(--vz-rust) !important;
+  --chrome-content-separator-color:      var(--vz-line) !important;
+  --urlbar-box-bgcolor:                  var(--vz-surface) !important;
+  --urlbar-box-hover-bgcolor:            var(--vz-raised) !important;
+
+  /* tabs */
+  --tabs-border-color:                   var(--vz-line) !important;
+  --tab-border-radius:                   0 !important;
+  --tab-selected-bgcolor:                var(--vz-raised) !important;
+  --tab-selected-textcolor:              var(--vz-ink) !important;
+  --lwt-selected-tab-background-color:   var(--vz-raised) !important;
+  --lwt-text-color:                      var(--vz-ink) !important;
+  --lwt-accent-color:                    var(--vz-ground) !important;
+  --tab-loading-fill:                    var(--vz-rust) !important;
+
+  /* panels, menus, popups: 2px frame, hard 4px shadow, square */
+  --arrowpanel-background:               var(--vz-surface) !important;
+  --arrowpanel-color:                    var(--vz-ink) !important;
+  --arrowpanel-border-color:             var(--vz-line-strong) !important;
+  --arrowpanel-border-radius:            0 !important;
+  --arrowpanel-dimmed:                   var(--vz-raised) !important;
+  --arrowpanel-dimmed-further:           var(--vz-line) !important;
+  --panel-background:                    var(--vz-surface) !important;
+  --panel-color:                         var(--vz-ink) !important;
+  --panel-border-color:                  var(--vz-line-strong) !important;
+  --panel-border-radius:                 0 !important;
+  --panel-shadow-margin:                 6px !important;
+  --panel-shadow:                        4px 4px 0 var(--vz-shadow) !important;
+  --menu-background-color:               var(--vz-surface) !important;
+  --menu-color:                          var(--vz-ink) !important;
+  --menu-border-color:                   var(--vz-line-strong) !important;
+  --menuitem-hover-background-color:     var(--vz-raised) !important;
+  --menuitem-disabled-hover-background-color: transparent !important;
+  --panel-item-hover-bgcolor:            var(--vz-raised) !important;
+  --panel-item-active-bgcolor:           var(--vz-rust) !important;
+  --panel-separator-color:               var(--vz-line) !important;
+
+  /* address bar results */
+  --urlbarView-highlight-background:     var(--vz-raised) !important;
+  --urlbarView-highlight-color:          var(--vz-ink) !important;
+  --urlbarView-hover-background:         var(--vz-raised) !important;
+  --urlbarView-separator-color:          var(--vz-line) !important;
+  --urlbarView-action-color:             var(--vz-ink-muted) !important;
+  --urlbarView-url-color:                var(--vz-rust-text) !important;
+  --autocomplete-popup-highlight-background: var(--vz-raised) !important;
+  --autocomplete-popup-highlight-color:  var(--vz-ink) !important;
+
+  /* buttons, focus, sidebar */
+  --button-border-radius:                0 !important;
+  --button-bgcolor:                      var(--vz-surface) !important;
+  --button-hover-bgcolor:                var(--vz-raised) !important;
+  --button-active-bgcolor:               var(--vz-line) !important;
+  --button-primary-bgcolor:              var(--vz-rust) !important;
+  --button-primary-hover-bgcolor:        var(--vz-brick) !important;
+  --button-primary-active-bgcolor:       var(--vz-brick) !important;
+  --button-primary-color:                var(--vz-on-accent) !important;
+  --focus-outline-color:                 var(--vz-rust-text) !important;
+  --focus-outline:                       2px solid var(--vz-rust-text) !important;
+  --sidebar-background-color:            var(--vz-surface) !important;
+  --sidebar-text-color:                  var(--vz-ink) !important;
+  --sidebar-border-color:                var(--vz-line) !important;
+  --border-radius-small:                 0 !important;
+  --border-radius-medium:                0 !important;
+
+  scrollbar-color: var(--vz-line-strong) var(--vz-ground) !important;
+}
+
+/* ---------------------------------------------------------------- type */
+
+#navigator-toolbox,
+menupopup, panel, menu, menuitem, .menu-text, .menu-iconic-text,
+.tab-label, #urlbar-input, .urlbarView, .bookmark-item, #sidebar-box {
+  font-family: var(--vz-font) !important;
+  font-size: var(--vz-size) !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+
+/* ---------------------------------------------------------------- frame */
+
 #main-window,
 #browser,
+#navigator-toolbox,
+#TabsToolbar {
+  background-color: var(--vz-ground) !important;
+}
+
 #navigator-toolbox {
-  background-color: var(--voronezh-base) !important;
+  border-bottom: 1px solid var(--vz-line) !important;
 }
 
-/* Tab bar */
-#TabsToolbar,
-#tabbrowser-tabs {
-  background-color: var(--voronezh-base) !important;
-  border-bottom: 1px solid var(--voronezh-border) !important;
+#nav-bar {
+  background-color: var(--vz-surface) !important;
+  border-top: 1px solid var(--vz-line) !important;
+  box-shadow: none !important;
 }
 
-/* Individual tabs */
+#PersonalToolbar {
+  background-color: var(--vz-ground) !important;
+  color: var(--vz-ink) !important;
+  border-top: 1px solid var(--vz-line) !important;
+}
+
+/* ---------------------------------------------------------------- tabs */
+
+.tabbrowser-tab {
+  padding-inline: 0 !important;
+}
+
 .tabbrowser-tab .tab-background {
   border-radius: 0 !important;
-  margin: 0 !important;
-  background-color: transparent !important;
+  margin-block: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  outline: none !important;
 }
 
-.tabbrowser-tab[selected="true"] .tab-background {
-  background-color: var(--voronezh-surface-raised) !important;
-  box-shadow: inset 3px 0 0 var(--voronezh-rust) !important;
-  border-radius: 0 !important;
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: var(--vz-surface) !important;
 }
 
-.tabbrowser-tab:hover:not([selected="true"]) .tab-background {
-  background-color: var(--voronezh-surface) !important;
+/* selected tab: raised ground and a 3px rust rule under it */
+.tabbrowser-tab[selected] .tab-background {
+  background-color: var(--vz-raised) !important;
+  box-shadow: inset 0 -3px 0 var(--vz-rust) !important;
 }
 
 .tab-content {
-  color: var(--voronezh-text) !important;
+  color: var(--vz-ink-muted) !important;
+}
+.tabbrowser-tab[selected] .tab-content,
+.tabbrowser-tab:hover .tab-content {
+  color: var(--vz-ink) !important;
 }
 
-.tab-close-button {
-  border-radius: 0 !important;
+/* audio / attention dots in rust */
+.tab-icon-overlay[soundplaying],
+.tab-icon-overlay[muted] {
+  fill: var(--vz-rust-text) !important;
 }
 
-.tab-close-button:hover {
-  background-color: var(--voronezh-brick) !important;
-  fill: var(--voronezh-text) !important;
+/* kept from the old file: no close buttons on tabs (middle-click closes) */
+.tabbrowser-tab .tab-close-button {
+  visibility: hidden !important;
 }
 
-/* URL bar / navigation toolbar */
-#nav-bar {
-  background-color: var(--voronezh-surface) !important;
-  border-top: 1px solid var(--voronezh-border) !important;
-  border-bottom: 1px solid var(--voronezh-border) !important;
-  box-shadow: none !important;
-}
+/* ------------------------------------------------------- address bar */
 
-#urlbar,
-#urlbar-background {
-  background-color: var(--voronezh-surface) !important;
-  color: var(--voronezh-text) !important;
-  border: 1px solid var(--voronezh-border) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-#urlbar[focused="true"],
-#urlbar[focused="true"] #urlbar-background {
-  border-color: var(--voronezh-rust) !important;
-  box-shadow: none !important;
-}
-
-#urlbar-input {
-  color: var(--voronezh-text) !important;
-}
-
-/* URL bar dropdown (autocomplete) */
-.urlbarView {
-  background-color: var(--voronezh-surface) !important;
-  border: 1px solid var(--voronezh-border) !important;
-  border-radius: 0 !important;
-}
-
-.urlbarView-row[selected] {
-  background-color: var(--voronezh-surface-raised) !important;
-  box-shadow: inset 3px 0 0 var(--voronezh-rust) !important;
-}
-
-/* Toolbar buttons */
-toolbarbutton {
-  border-radius: 0 !important;
-}
-
-.toolbarbutton-1:hover,
-.toolbarbutton-1:hover > .toolbarbutton-icon {
-  background-color: var(--voronezh-surface-raised) !important;
-  border-radius: 0 !important;
-}
-
-/* Search bar */
+#urlbar-background,
 #searchbar {
-  background-color: var(--voronezh-surface) !important;
-  color: var(--voronezh-text) !important;
-  border: 1px solid var(--voronezh-border) !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--vz-line-strong) !important;
+  box-shadow: none !important;
+}
+
+#urlbar[focused] > #urlbar-background,
+#searchbar:focus-within {
+  outline: 2px solid var(--vz-rust-text) !important;
+  outline-offset: -1px !important;
+}
+
+/* open results list: a floating panel with frame and hard shadow */
+#urlbar[open] > #urlbar-background {
+  border: 2px solid var(--vz-line-strong) !important;
+  outline: none !important;
+  box-shadow: 4px 4px 0 var(--vz-shadow) !important;
+}
+
+/* selected result row: raised + 3px rust rule on the left */
+.urlbarView-row[selected] > .urlbarView-row-inner,
+.urlbarView-row:hover > .urlbarView-row-inner {
+  border-radius: 0 !important;
+}
+.urlbarView-row[selected] > .urlbarView-row-inner {
+  box-shadow: inset 3px 0 0 var(--vz-rust) !important;
+}
+
+.urlbarView-title,
+.urlbarView-row[selected] .urlbarView-title {
+  color: var(--vz-ink) !important;
+}
+
+/* identity / permission boxes square */
+#identity-box > box,
+#tracking-protection-icon-container,
+.urlbar-page-action,
+#urlbar-searchmode-switcher {
   border-radius: 0 !important;
 }
 
-/* Menus and panels */
-menupopup,
-panel,
-.panel-subview-body {
-  background-color: var(--voronezh-surface) !important;
-  color: var(--voronezh-text) !important;
-  border: 1px solid var(--voronezh-border) !important;
+/* ------------------------------------------------------- buttons */
+
+toolbarbutton,
+.toolbarbutton-1 > .toolbarbutton-icon,
+.toolbarbutton-1 > .toolbarbutton-badge-stack,
+.toolbarbutton-1 > .toolbarbutton-text {
   border-radius: 0 !important;
+}
+
+/* pressed / open button: rust fill, light icon */
+.toolbarbutton-1[open] > .toolbarbutton-icon,
+.toolbarbutton-1[open] > .toolbarbutton-badge-stack,
+.toolbarbutton-1:active > .toolbarbutton-icon,
+.toolbarbutton-1:active > .toolbarbutton-badge-stack {
+  background-color: var(--vz-rust) !important;
+  fill: var(--vz-on-accent) !important;
+  color: var(--vz-on-accent) !important;
+}
+
+.toolbarbutton-badge {
+  background-color: var(--vz-rust) !important;
+  color: var(--vz-on-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ------------------------------------------------------- menus, panels */
+
+menupopup,
+panel {
+  --panel-border-radius: 0 !important;
+}
+
+menupopup::part(content),
+panel::part(content) {
+  border: 2px solid var(--vz-line-strong) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--vz-shadow) !important;
 }
 
 menuitem,
 menu,
+.subviewbutton,
 .panel-subview-body > toolbarbutton {
   border-radius: 0 !important;
 }
 
-menuitem:hover,
-menu:hover,
-.panel-subview-body > toolbarbutton:hover {
-  background-color: var(--voronezh-surface-raised) !important;
-  color: var(--voronezh-text) !important;
+menuitem[_moz-menuactive],
+menu[_moz-menuactive],
+.subviewbutton:hover {
+  background-color: var(--vz-raised) !important;
+  color: var(--vz-ink) !important;
+  box-shadow: inset 3px 0 0 var(--vz-rust) !important;
 }
 
-/* Bookmark toolbar */
-#PersonalToolbar {
-  background-color: var(--voronezh-base) !important;
-  color: var(--voronezh-text) !important;
-  border-bottom: 1px solid var(--voronezh-border) !important;
+menuitem[disabled],
+menu[disabled] {
+  color: var(--vz-ink-muted) !important;
 }
 
-.bookmark-item {
-  color: var(--voronezh-text) !important;
+menuseparator::before,
+toolbarseparator {
+  border-color: var(--vz-line) !important;
 }
 
-.bookmark-item:hover {
-  background-color: var(--voronezh-surface-raised) !important;
+/* panel headers ("Extensions", "Downloads", ...) in rust */
+.panel-header > h1 > span,
+.panel-header .subview-title {
+  color: var(--vz-rust-text) !important;
+}
+
+/* ------------------------------------------------------- sidebar, misc */
+
+#sidebar-box,
+#sidebar-header {
+  background-color: var(--vz-surface) !important;
+  color: var(--vz-ink) !important;
+}
+#sidebar-splitter {
+  border-color: var(--vz-line) !important;
+  background-color: var(--vz-line) !important;
+}
+
+/* find bar */
+findbar {
+  background-color: var(--vz-surface) !important;
+  border-top: 1px solid var(--vz-line) !important;
+}
+findbar .findbar-textbox {
+  background-color: var(--vz-sunken) !important;
+  border: 1px solid var(--vz-line-strong) !important;
   border-radius: 0 !important;
 }
-
-/* Sidebar */
-#sidebar-box {
-  background-color: var(--voronezh-surface) !important;
-  border-right: 1px solid var(--voronezh-border) !important;
+findbar .findbar-textbox[status="notfound"] {
+  outline: 2px solid var(--vz-alert) !important;
 }
 
-/* Scrollbars */
-* {
-  scrollbar-color: var(--voronezh-border) var(--voronezh-base) !important;
+/* notifications under the toolbar */
+.notificationbox-stack notification-message {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid var(--vz-line-strong) !important;
+}
+/* >>> CLAUDE ADDED (2026-12-14): raised cards with hard shadows on anything
+ * selected or under the pointer (Boris: "any time there is a button or some
+ * kind of selection pane, there should be a shadow"). These rules come last so
+ * they override the plainer ones above. Sizes follow the desktop: 2px for
+ * small selections, pressing a toolbar button moves it onto its shadow. */
+
+/* tabs: room inside the tab for the card and its shadow */
+.tabbrowser-tab .tab-background {
+  margin-block: 4px 6px !important;
+  margin-inline: 2px 4px !important;
+}
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: 2px 2px 0 var(--vz-shadow) !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 0 -3px 0 var(--vz-rust), 2px 2px 0 var(--vz-shadow) !important;
 }
 
-/*** Hide Tab Close buttons ***/ 
-.tabbrowser-tab .tab-close-button {
- visibility: hidden !important; 
+/* toolbar buttons and bookmarks toolbar items: card on hover, pressed sinks */
+.toolbarbutton-1:not([disabled]):hover > .toolbarbutton-icon,
+.toolbarbutton-1:not([disabled]):hover > .toolbarbutton-badge-stack,
+#PersonalToolbar .bookmark-item:not([disabled]):hover,
+#PersonalToolbar .bookmark-item[open] {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: 2px 2px 0 var(--vz-shadow) !important;
+}
+#PersonalToolbar .bookmark-item {
+  border-radius: 0 !important;
+  margin-inline-end: 4px !important;
+}
+.toolbarbutton-1:active > .toolbarbutton-icon,
+.toolbarbutton-1:active > .toolbarbutton-badge-stack,
+#PersonalToolbar .bookmark-item:hover:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: none !important;
 }
 
+/* menu rows (menus, bookmark folders, context menus, panel rows):
+ * raised card, 1px frame, 2px shadow, 3px rust rule on the left */
+menupopup > menuitem,
+menupopup > menu,
+.subviewbutton {
+  margin-inline: 4px 6px !important;
+  margin-block: 1px 2px !important;
+}
+menuitem[_moz-menuactive]:not([disabled]),
+menu[_moz-menuactive]:not([disabled]),
+menu[open],
+.subviewbutton:not([disabled]):hover {
+  background-color: var(--vz-raised) !important;
+  color: var(--vz-ink) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 3px 0 0 var(--vz-rust), 2px 2px 0 var(--vz-shadow) !important;
+}
+
+/* address bar results: selected row as a card too */
+.urlbarView-row[selected] > .urlbarView-row-inner {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 3px 0 0 var(--vz-rust), 2px 2px 0 var(--vz-shadow) !important;
+}
+/* <<< END CLAUDE ADDED (2026-12-14) <<< */
+/* <<< END CLAUDE REWROTE FILE <<< */

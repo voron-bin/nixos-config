@@ -16,5 +16,8 @@ Text {
     font.pixelSize: fontPixelSize
     verticalAlignment: Text.AlignVCenter
     // off = muted, on = normal, device connected = rust
-    color: !adapter?.enabled ? "#7A7568" : (anyConnected ? "#A84826" : "#D6CFC2")
+    // >>> CLAUDE CHANGED (2026-12-13): theme colours; rust as text uses rustText >>>
+    // claude: was  !adapter?.enabled ? "#979285" (before that "#7A7568") : (anyConnected ? "#A84826" : "#D6CFC2")
+    color: !adapter?.enabled ? Theme.muted : (anyConnected ? Theme.rustText : Theme.ink)
+    // <<< END CLAUDE CHANGED <<<
 }

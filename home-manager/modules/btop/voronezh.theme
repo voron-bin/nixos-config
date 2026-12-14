@@ -4,7 +4,9 @@ theme[title]="#D6CFC2"
 theme[hi_fg]="#A84826"
 theme[selected_bg]="#2F2B27"
 theme[selected_fg]="#D6CFC2"
-theme[inactive_fg]="#7A7568"
+# >>> CLAUDE CHANGED (2026-12-13): readable muted text; was "#7A7568" (3.8:1) >>>
+theme[inactive_fg]="#979285"
+# <<< END CLAUDE CHANGED <<<
 theme[graph_text]="#B89650"
 theme[meter_bg]="#3D3833"
 theme[proc_misc]="#B89650"

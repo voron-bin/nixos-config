@@ -12,12 +12,18 @@ Item {
     property string fontFamily: "PxPlus IBM VGA 8x14"
     property int fontPixelSize: 14
 
-    readonly property color cBase: "#1C1917"
-    readonly property color cText: "#D6CFC2"
-    readonly property color cMuted: "#7A7568"
-    readonly property color cBorder: "#3D3833"
-    readonly property color cRust: "#A84826"
-    readonly property color cHover: "#33D6CFC2"
+    // >>> CLAUDE CHANGED (2026-12-13): colours come from Theme.qml (night/paper) >>>
+    // claude: was cBase "#1C1917", cText "#D6CFC2", cMuted "#979285" (before that "#7A7568"),
+    //         cBorder "#3D3833", cRust "#A84826", cHover "#33D6CFC2" (the night values)
+    readonly property color cBase: Theme.base
+    readonly property color cText: Theme.ink
+    readonly property color cMuted: Theme.muted
+    readonly property color cBorder: Theme.lineStrong   // chip frame (line-strong)
+    readonly property color cRust: Theme.rust           // frames and fills
+    readonly property color cRustText: Theme.rustText   // rust used as text
+    readonly property color cOnAccent: Theme.onAccent   // text on a rust fill
+    readonly property color cHover: Theme.hover
+    // <<< END CLAUDE CHANGED <<<
 
     property var networks: []       // [{ ssid, signal, security, inUse }]
     property var saved: []          // names of saved Wi-Fi connections
@@ -40,7 +46,12 @@ Item {
         signal activated()
         implicitWidth: bl.implicitWidth + 28
         implicitHeight: bl.implicitHeight + 12
-        color: (bm.pressed || b.flash) ? np.cRust : (bm.containsMouse ? np.cHover : "transparent")
+        // >>> CLAUDE CHANGED (2026-12-14): solid face with a 3px hard shadow; a press moves
+        // the button onto its shadow. claude: was  ... (bm.containsMouse ? np.cHover : "transparent")
+        color: (bm.pressed || b.flash) ? np.cRust : (bm.containsMouse ? Theme.raised : Theme.surface)
+        transform: Translate { x: bm.pressed ? 3 : 0; y: bm.pressed ? 3 : 0 }
+        Rectangle { x: 3; y: 3; z: -1; width: parent.width; height: parent.height; color: Theme.shadow; visible: !bm.pressed }
+        // <<< END CLAUDE CHANGED <<<
         border.width: 1
         border.color: b.active ? np.cRust : (bm.containsMouse ? np.cMuted : np.cBorder)
         Timer { id: ft; interval: 180; onTriggered: b.flash = false }
@@ -48,7 +59,7 @@ Item {
             id: bl
             anchors.centerIn: parent
             text: b.label
-            color: (bm.pressed || b.flash) ? np.cBase : (b.active ? np.cRust : np.cText)
+            color: (bm.pressed || b.flash) ? np.cOnAccent : (b.active ? np.cRustText : np.cText)   // CLAUDE CHANGED (2026-12-13): was cBase / cRust
         }
         MouseArea {
             id: bm
@@ -141,7 +152,7 @@ Item {
         anchors.margins: 16
         spacing: 12
 
-        T { text: "WI-FI"; color: np.cRust }
+        T { text: "WI-FI"; color: np.cRustText }   // CLAUDE CHANGED: was cRust
 
         RowLayout {
             Layout.fillWidth: true
@@ -162,7 +173,7 @@ Item {
             Item { Layout.fillWidth: true }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: np.cBorder }
+        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }   // CLAUDE CHANGED (2026-12-13): separator stays the quiet line; was np.cBorder
 
         T {
             visible: np.radioOn && np.networks.length === 0
@@ -188,9 +199,13 @@ Item {
                 required property var modelData
                 readonly property var n: modelData
 
-                width: list.width
+                width: list.width - 2   // CLAUDE CHANGED (2026-12-14): room for the shadow; was list.width
                 height: 34
-                color: rowMa.containsMouse ? np.cHover : "transparent"
+                // >>> CLAUDE CHANGED (2026-12-14): hovered or connected row = raised, 2px hard shadow.
+                // claude: was  color: rowMa.containsMouse ? np.cHover : "transparent"
+                color: (rowMa.containsMouse || n.inUse) ? Theme.raised : "transparent"
+                Rectangle { x: 2; y: 2; z: -1; width: parent.width; height: parent.height; color: Theme.shadow; visible: rowMa.containsMouse || n.inUse }
+                // <<< END CLAUDE CHANGED <<<
                 border.width: 1
                 border.color: n.inUse ? np.cRust : (rowMa.containsMouse ? np.cMuted : "transparent")
 
@@ -204,7 +219,7 @@ Item {
                         Layout.fillWidth: true
                         text: row.n.ssid
                         elide: Text.ElideRight
-                        color: row.n.inUse ? np.cRust : np.cText
+                        color: row.n.inUse ? np.cRustText : np.cText   // CLAUDE CHANGED: was cRust
                     }
                     T {
                         text: (row.n.security === "" || row.n.security === "--") ? "" : "ЗАЩ"
@@ -216,7 +231,7 @@ Item {
                     }
                     T {
                         text: row.n.inUse ? "ПОДКЛ" : row.n.signal + "%"
-                        color: row.n.inUse ? np.cRust : np.cMuted
+                        color: row.n.inUse ? np.cRustText : np.cMuted   // CLAUDE CHANGED: was cRust
                     }
                 }
 

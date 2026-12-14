@@ -25,16 +25,16 @@ Item {
     // monitor area
     Rectangle {
         anchors.fill: parent
-        color: "#141210"
+        color: Theme.sunken   // CLAUDE CHANGED (2026-12-13): theme colour; was "#141210"
         border.width: 1
-        border.color: "#3D3833"
+        border.color: Theme.line   // CLAUDE CHANGED (2026-12-13): theme colour; was "#3D3833"
     }
 
     Text {
         anchors.centerIn: parent
         visible: pv.wins.length === 0
         text: "ПУСТО"
-        color: "#7A7568"
+        color: Theme.muted   // CLAUDE CHANGED (2026-12-13): theme colour; readable muted; was "#7A7568"
         font.family: pv.fontFamily
         font.pixelSize: pv.fontPixelSize
     }
@@ -53,9 +53,9 @@ Item {
             y: (at[1] - pv.screenY) * pv.zoom
             width: sz[0] * pv.zoom
             height: sz[1] * pv.zoom
-            color: "#262320"
+            color: Theme.surface   // CLAUDE CHANGED (2026-12-13): theme colour; was "#262320"
             border.width: 1
-            border.color: "#A84826"
+            border.color: Theme.rust   // CLAUDE CHANGED (2026-12-13): theme colour; was "#A84826"
             clip: true
 
             ScreencopyView {

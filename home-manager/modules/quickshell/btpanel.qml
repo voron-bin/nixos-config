@@ -14,12 +14,18 @@ Item {
     property int fontPixelSize: 14
 
     // same palette as the bar
-    readonly property color cBase: "#1C1917"
-    readonly property color cText: "#D6CFC2"
-    readonly property color cMuted: "#7A7568"
-    readonly property color cBorder: "#3D3833"
-    readonly property color cRust: "#A84826"
-    readonly property color cHover: "#33D6CFC2"
+    // >>> CLAUDE CHANGED (2026-12-13): colours come from Theme.qml (night/paper) >>>
+    // claude: was cBase "#1C1917", cText "#D6CFC2", cMuted "#979285" (before that "#7A7568"),
+    //         cBorder "#3D3833", cRust "#A84826", cHover "#33D6CFC2" (the night values)
+    readonly property color cBase: Theme.base
+    readonly property color cText: Theme.ink
+    readonly property color cMuted: Theme.muted
+    readonly property color cBorder: Theme.lineStrong   // chip frame (line-strong)
+    readonly property color cRust: Theme.rust           // frames and fills
+    readonly property color cRustText: Theme.rustText   // rust used as text
+    readonly property color cOnAccent: Theme.onAccent   // text on a rust fill
+    readonly property color cHover: Theme.hover
+    // <<< END CLAUDE CHANGED <<<
 
     readonly property var adapter: Bluetooth.defaultAdapter
 
@@ -40,7 +46,12 @@ Item {
         signal activated()
         implicitWidth: bl.implicitWidth + 28
         implicitHeight: bl.implicitHeight + 12
-        color: (bm.pressed || b.flash) ? bp.cRust : (bm.containsMouse ? bp.cHover : "transparent")
+        // >>> CLAUDE CHANGED (2026-12-14): solid face with a 3px hard shadow; a press moves
+        // the button onto its shadow. claude: was  ... (bm.containsMouse ? bp.cHover : "transparent")
+        color: (bm.pressed || b.flash) ? bp.cRust : (bm.containsMouse ? Theme.raised : Theme.surface)
+        transform: Translate { x: bm.pressed ? 3 : 0; y: bm.pressed ? 3 : 0 }
+        Rectangle { x: 3; y: 3; z: -1; width: parent.width; height: parent.height; color: Theme.shadow; visible: !bm.pressed }
+        // <<< END CLAUDE CHANGED <<<
         border.width: 1
         border.color: b.active ? bp.cRust : (bm.containsMouse ? bp.cMuted : bp.cBorder)
         Timer { id: ft; interval: 180; onTriggered: b.flash = false }
@@ -48,7 +59,7 @@ Item {
             id: bl
             anchors.centerIn: parent
             text: b.label
-            color: (bm.pressed || b.flash) ? bp.cBase : (b.active ? bp.cRust : bp.cText)
+            color: (bm.pressed || b.flash) ? bp.cOnAccent : (b.active ? bp.cRustText : bp.cText)   // CLAUDE CHANGED (2026-12-13): was cBase / cRust
         }
         MouseArea {
             id: bm
@@ -63,7 +74,7 @@ Item {
         anchors.margins: 16
         spacing: 12
 
-        T { text: "BLUETOOTH"; color: bp.cRust }
+        T { text: "BLUETOOTH"; color: bp.cRustText }   // CLAUDE CHANGED: was cRust
 
         // no adapter (no hardware, or hardware.bluetooth.enable is off)
         T {
@@ -97,7 +108,7 @@ Item {
             }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: bp.cBorder }
+        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }   // CLAUDE CHANGED (2026-12-13): separator stays the quiet line; was bp.cBorder
 
         ListView {
             id: list
@@ -117,9 +128,13 @@ Item {
                 property bool wantConnect: false
 
                 visible: shown
-                width: list.width
+                width: list.width - 2   // CLAUDE CHANGED (2026-12-14): room for the shadow; was list.width
                 height: shown ? 34 : 0
-                color: rowMa.containsMouse ? bp.cHover : "transparent"
+                // >>> CLAUDE CHANGED (2026-12-14): hovered or connected row = raised, 2px hard shadow.
+                // claude: was  color: rowMa.containsMouse ? bp.cHover : "transparent"
+                color: (rowMa.containsMouse || d.connected) ? Theme.raised : "transparent"
+                Rectangle { x: 2; y: 2; z: -1; width: parent.width; height: parent.height; color: Theme.shadow; visible: rowMa.containsMouse || d.connected }
+                // <<< END CLAUDE CHANGED <<<
                 border.width: 1
                 border.color: d.connected ? bp.cRust : (rowMa.containsMouse ? bp.cMuted : "transparent")
 
@@ -145,7 +160,7 @@ Item {
                         Layout.fillWidth: true
                         text: row.d.name && row.d.name !== "" ? row.d.name : row.d.address
                         elide: Text.ElideRight
-                        color: row.d.connected ? bp.cRust : bp.cText
+                        color: row.d.connected ? bp.cRustText : bp.cText   // CLAUDE CHANGED: was cRust
                     }
                     T {
                         visible: row.d.batteryAvailable
@@ -156,7 +171,7 @@ Item {
                         text: row.d.connected ? "ПОДКЛ"
                             : (row.d.state === BluetoothDeviceState.Connecting ? "..."
                             : (row.d.paired || row.d.bonded ? "СОПР" : "НОВОЕ"))
-                        color: row.d.connected ? bp.cRust : bp.cMuted
+                        color: row.d.connected ? bp.cRustText : bp.cMuted   // CLAUDE CHANGED: was cRust
                     }
                 }
 

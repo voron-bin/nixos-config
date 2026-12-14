@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import Quickshell.Services.Notifications
 import Quickshell.Services.Pipewire
+import qs.launcher   // CLAUDE ADDED (2026-12-13): Launcher lives in quickshell/launcher/
 
 // Quickshell bar modelled on your ashell config, with Caelestia-style panels:
 //   left:   [launcher, workspaces А-К] [window title]
@@ -24,20 +25,41 @@ ShellRoot {
 
     // ---- appearance ----
     readonly property real uiScale: 1.5            // used for button sizes only
-    // This font is built on a 14px grid, so it is sharpest at multiples of 14
-    // (14, 28). 20 is what you chose; if it looks soft, try 14 or 28.
-    readonly property int fontSize: 20
-    readonly property int barHeight: 50
+    // >>> CLAUDE CHANGED (2026-12-13): crisp pixel sizes >>>
+    // PxPlus IBM VGA 8x14 is drawn on a 16px em (1600 units, 100 per pixel),
+    // so it is sharp at 16 / 32 / 48 / 64px, not at multiples of 14.
+    // Sizes used: small 16 (default text), medium 32, large 48.
+    // (claude: was fontSize 20, with a comment about a 14px grid)
+    readonly property int fontSize: 16
+    // <<< END CLAUDE CHANGED <<<
+    readonly property int barHeight: 50   // claude (2026-12-13): back to the original 50 at Boris's request
     readonly property string fontFamily: "PxPlus IBM VGA 8x14"
 
-    readonly property color cBase: "#1C1917"
-    readonly property color cText: "#D6CFC2"
-    readonly property color cMuted: "#7A7568"
-    readonly property color cBorder: "#3D3833"
-    readonly property color cRust: "#A84826"
-    readonly property color cWarn: "#B89650"
-    readonly property color cDanger: "#C8302E"
-    readonly property color cHover: "#33D6CFC2"    // soft highlight (cText at 20%)
+    // >>> CLAUDE CHANGED (2026-12-13): colours come from Theme.qml (night/paper) >>>
+    // claude: was cBase "#1C1917", cText "#D6CFC2", cMuted "#979285" (before that "#7A7568"),
+    //         cBorder "#3D3833", cRust "#A84826", cWarn "#B89650", cDanger "#C8302E",
+    //         cHover "#33D6CFC2" -- these are the night values in Theme.qml.
+    readonly property color cBase: Theme.base
+    readonly property color cText: Theme.ink
+    readonly property color cMuted: Theme.muted
+    readonly property color cBorder: Theme.line
+    readonly property color cRust: Theme.rust          // fills, frames, rules
+    readonly property color cWarn: Theme.warn
+    readonly property color cDanger: Theme.alert       // fills, frames
+    readonly property color cHover: Theme.hover
+    // new: text versions of the accents (AA at 16px), text on rust, frames, shadow
+    readonly property color cRustText: Theme.rustText
+    readonly property color cDangerText: Theme.alertText
+    readonly property color cOnAccent: Theme.onAccent
+    readonly property color cSurface: Theme.surface
+    readonly property color cLineStrong: Theme.lineStrong
+    readonly property color cShadow: Theme.shadow
+    readonly property color cRaised: Theme.raised   // CLAUDE ADDED (2026-12-14): hovered/selected bar items
+    // floating bar and hard shadows (design system shadow-hard = 4px)
+    readonly property int barFontSize: 20           // bar text: Boris's original 20px (off the 16px grid, so slightly soft); popups stay 16
+    readonly property int barGap: 8                 // bar floats this far from the screen edges
+    readonly property int shadowOff: 4
+    // <<< END CLAUDE CHANGED <<<
 
     readonly property var wsNames: ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "К"]
 
@@ -269,6 +291,20 @@ ShellRoot {
         verticalAlignment: Text.AlignVCenter
     }
 
+    // >>> CLAUDE ADDED (2026-12-13): bar text at the medium size, and a hard shadow >>>
+    component BarLabel: BarText { font.pixelSize: root.barFontSize }
+    // Put inside a Rectangle: draws a solid offset shadow behind it (z -1 = under the parent)
+    component HardShadow: Rectangle {
+        property int off: root.shadowOff   // CLAUDE ADDED (2026-12-14): 2 for small selections, 3 buttons, 4 panels
+        x: off                             // CLAUDE CHANGED (2026-12-14): was root.shadowOff
+        y: off                             // CLAUDE CHANGED (2026-12-14): was root.shadowOff
+        z: -1
+        width: parent.width
+        height: parent.height
+        color: root.cShadow
+    }
+    // <<< END CLAUDE ADDED <<<
+
     // Put inside a BarText: tracks hover and draws a soft highlight behind the text.
     // Use onEntered / onExited / onClicked on it as needed.
     component HoverArea: MouseArea {
@@ -276,13 +312,21 @@ ShellRoot {
         anchors.margins: -8
         z: -1                       // keeps the highlight behind the text
         hoverEnabled: true
+        // >>> CLAUDE CHANGED (2026-12-14): hovered or held (its popup is open) = raised
+        // box with a 1px frame and a 2px hard shadow, like a selected item >>>
+        // claude: was  color: root.cHover; opacity: parent.containsMouse ? 1 : 0 (no frame, no shadow)
+        property bool held: false
 
         Rectangle {
             anchors.fill: parent
-            color: root.cHover
-            opacity: parent.containsMouse ? 1 : 0
+            color: root.cRaised
+            border.width: 1
+            border.color: root.cLineStrong
+            opacity: (parent.containsMouse || parent.held) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 120 } }
+            HardShadow { off: 2 }
         }
+        // <<< END CLAUDE CHANGED <<<
     }
 
     // bordered button; set confirm: true to require a second click (for reboot/shutdown)
@@ -297,9 +341,14 @@ ShellRoot {
 
         implicitWidth: lbl.implicitWidth + 28
         implicitHeight: lbl.implicitHeight + 12
-        color: (ma.pressed || mb.flash) ? root.cRust : (ma.containsMouse ? root.cHover : "transparent")
+        // >>> CLAUDE CHANGED (2026-12-14): solid face with a 3px hard shadow; a press
+        // moves the button onto its shadow. claude: was  ... : (ma.containsMouse ? root.cHover : "transparent")
+        color: (ma.pressed || mb.flash) ? root.cRust : (ma.containsMouse ? root.cRaised : root.cSurface)
+        transform: Translate { x: ma.pressed ? 3 : 0; y: ma.pressed ? 3 : 0 }
+        HardShadow { off: 3; visible: !ma.pressed }
+        // <<< END CLAUDE CHANGED <<<
         border.width: 1
-        border.color: mb.active ? root.cRust : (ma.containsMouse ? root.cMuted : root.cBorder)
+        border.color: mb.active ? root.cRust : (ma.containsMouse ? root.cMuted : root.cLineStrong)   // CLAUDE CHANGED (2026-12-13): was root.cBorder
 
         Timer {
             id: disarm
@@ -315,8 +364,9 @@ ShellRoot {
             id: lbl
             anchors.centerIn: parent
             text: mb.armed ? "ТОЧНО?" : mb.label
-            color: (ma.pressed || mb.flash) ? root.cBase
-                 : (mb.armed ? root.cWarn : (mb.active ? root.cRust : root.cText))
+            // CLAUDE CHANGED (2026-12-13): light text on rust, rust-text when active; was cBase / cRust
+            color: (ma.pressed || mb.flash) ? root.cOnAccent
+                 : (mb.armed ? root.cWarn : (mb.active ? root.cRustText : root.cText))
         }
         MouseArea {
             id: ma
@@ -417,8 +467,8 @@ ShellRoot {
 
             anchors.bottom: true
             margins.bottom: 90
-            implicitWidth: 460
-            implicitHeight: 70
+            implicitWidth: 460 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 460
+            implicitHeight: 70 + root.shadowOff   // was 70
             color: "transparent"
             visible: osdTimer.running
             exclusionMode: ExclusionMode.Ignore
@@ -427,16 +477,21 @@ ShellRoot {
 
             Rectangle {
                 anchors.fill: parent
+                // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                anchors.rightMargin: root.shadowOff
+                anchors.bottomMargin: root.shadowOff
                 color: root.cBase
-                border.width: 1
-                border.color: root.cBorder
+                border.width: 2
+                border.color: root.cLineStrong
+                HardShadow {}
+                // <<< END CLAUDE CHANGED <<<
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.margins: 14
                     spacing: 14
 
-                    BarText { text: root.osdLabel; color: root.cRust; Layout.preferredWidth: 90 }
+                    BarText { text: root.osdLabel; color: root.cRustText; Layout.preferredWidth: 90 }   // CLAUDE CHANGED: was cRust
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
@@ -465,10 +520,14 @@ ShellRoot {
             top: true
             right: true
         }
-        margins.top: root.barHeight + 8
-        margins.right: 10
-        implicitWidth: 460
-        implicitHeight: Math.max(1, toastCol.implicitHeight)
+        // >>> CLAUDE CHANGED (2026-12-13): sit under the floating bar, room for shadows >>>
+        // claude: was margins.top: root.barHeight + 8, margins.right: 10, implicitWidth: 460,
+        //         implicitHeight: Math.max(1, toastCol.implicitHeight)
+        margins.top: root.barGap + root.barHeight + root.shadowOff + 8
+        margins.right: root.barGap
+        implicitWidth: 460 + root.shadowOff
+        implicitHeight: Math.max(1, toastCol.implicitHeight + root.shadowOff)
+        // <<< END CLAUDE CHANGED <<<
         color: "transparent"
         visible: !root.dnd && notifServer.trackedNotifications.values.length > 0
         exclusionMode: ExclusionMode.Ignore
@@ -476,8 +535,8 @@ ShellRoot {
 
         ColumnLayout {
             id: toastCol
-            width: parent.width
-            spacing: 8
+            width: parent.width - root.shadowOff   // CLAUDE CHANGED (2026-12-13): was parent.width
+            spacing: 8 + root.shadowOff             // CLAUDE CHANGED (2026-12-13): was 8
 
             Repeater {
                 model: notifServer.trackedNotifications
@@ -490,8 +549,9 @@ ShellRoot {
                     Layout.fillWidth: true
                     implicitHeight: toastText.implicitHeight + 24
                     color: root.cBase
-                    border.width: 1
+                    border.width: 2   // CLAUDE CHANGED (2026-12-13): heavier frame + shadow; was 1
                     border.color: toast.critical ? root.cDanger : root.cRust
+                    HardShadow {}     // CLAUDE ADDED (2026-12-13)
 
                     // critical notifications stay until you click them
                     Timer {
@@ -539,6 +599,14 @@ ShellRoot {
         }
     }
 
+    // >>> CLAUDE ADDED (2026-12-13): launcher, see launcher/Launcher.qml >>>
+    Launcher {
+        id: launcher
+        fontFamily: root.fontFamily
+        fontPixelSize: root.fontSize
+    }
+    // <<< END CLAUDE ADDED <<<
+
     // ---- one bar per active monitor ----
     Variants {
         model: Quickshell.screens
@@ -562,6 +630,7 @@ ShellRoot {
             readonly property real rightBase:
                 10 + 20
                 + uvdT.implicitWidth + dateT.implicitWidth + idleT.implicitWidth
+                + themeT.implicitWidth + 14   // CLAUDE ADDED (2026-12-13): НОЧЬ/ДЕНЬ label
                 + volT.implicitWidth + sessT.implicitWidth
                 + (root.vpnOn ? vpnT.implicitWidth : 0)
                 + (root.rec ? recT.implicitWidth : 0)
@@ -577,14 +646,18 @@ ShellRoot {
                 + 24
             readonly property real micNetFull: micT.implicitWidth + netT.implicitWidth + 28
             // room each side may use. Without music playing the sides share the whole bar.
-            readonly property real availR: mediaT.visible ? width / 2 - mediaHalf - 24
-                                                          : width - leftBase - 24
-            readonly property real availL: mediaT.visible ? width / 2 - mediaHalf - 24
-                                                          : width - rightBase - 24
+            // >>> CLAUDE CHANGED (2026-12-13): measure against the floating bar, not the window >>>
+            // claude: was `width` in availR, availL and titleMax
+            readonly property real faceW: width - 2 * root.barGap - root.shadowOff
+            readonly property real availR: mediaT.visible ? faceW / 2 - mediaHalf - 24
+                                                          : faceW - leftBase - 24
+            readonly property real availL: mediaT.visible ? faceW / 2 - mediaHalf - 24
+                                                          : faceW - rightBase - 24
+            // <<< END CLAUDE CHANGED <<<
             readonly property bool showStats: rightBase + statsFull + micNetFull <= availR
             readonly property bool showMicNet: rightBase + micNetFull <= availR
             readonly property bool showTitle: leftBase + 20 + 120 <= availL
-            readonly property real titleMax: Math.max(0, Math.min(width * 0.3, availL - leftBase - 20))
+            readonly property real titleMax: Math.max(0, Math.min(faceW * 0.3, availL - leftBase - 20))   // CLAUDE CHANGED: was width * 0.3
             onOpenChanged: {
                 if (open === "control") ctlStatus.running = true;
                 if (open === "ws") Hyprland.refreshToplevels();   // fresh window positions for the preview
@@ -630,24 +703,34 @@ ShellRoot {
                 left: true
                 right: true
             }
-            implicitHeight: root.barHeight
-            color: root.cBase
+            // >>> CLAUDE CHANGED (2026-12-13): floating bar; the window is see-through and
+            // the bar is drawn inset by barGap with a hard shadow. The exclusive zone is the
+            // window height, so tiled windows start under the shadow plus Hyprland's gaps.
+            // claude: was implicitHeight: root.barHeight, color: root.cBase
+            implicitHeight: root.barGap + root.barHeight + root.shadowOff
+            color: "transparent"
+            // <<< END CLAUDE CHANGED <<<
 
             IdleInhibitor {
                 window: panel
                 enabled: root.idleInhibit
             }
 
-            // bottom border line
+            // >>> CLAUDE CHANGED (2026-12-13): the floating bar itself. Everything from LEFT to
+            // RIGHT below now sits inside this Rectangle (not re-indented, to keep the diff small);
+            // it closes at "END bar face" just above POPUPS.
+            // claude: was a 1px cBorder "bottom border line" Rectangle across the window bottom
             Rectangle {
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    bottom: parent.bottom
-                }
-                height: 1
-                color: root.cBorder
-            }
+                id: barFace
+                x: root.barGap
+                y: root.barGap
+                width: panel.faceW
+                height: root.barHeight
+                color: root.cBase
+                border.width: 2
+                border.color: root.cLineStrong
+                HardShadow {}
+            // <<< END CLAUDE CHANGED <<<
 
             // ================= LEFT =================
             RowLayout {
@@ -664,11 +747,15 @@ ShellRoot {
                     id: launcherRow
                     spacing: 10
 
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         text: "ПУСК"
-                        color: root.cRust
+                        color: root.cRustText   // CLAUDE CHANGED (2026-12-13): rust as text; was cRust
                         HoverArea {
-                            onClicked: Quickshell.execDetached(["rofi", "-show", "drun"])
+                            // >>> CLAUDE CHANGED (2026-12-13): open the Quickshell launcher >>>
+                            // claude: was  onClicked: Quickshell.execDetached(["rofi", "-show", "drun"])
+                            onClicked: launcher.open("apps")
+                            held: launcher.shown   // CLAUDE ADDED (2026-12-14): raised while the launcher is open
+                            // <<< END CLAUDE CHANGED <<<
                         }
                     }
 
@@ -686,17 +773,23 @@ ShellRoot {
                                 readonly property bool isFocused: Hyprland.focusedWorkspace?.id === wsId
                                 readonly property bool isUrgent: ws !== undefined && ws.urgent
 
+                                // claude (2026-12-13): original sizes restored (were 36 x 44 for 32px text)
                                 Layout.preferredWidth: Math.round(22 * root.uiScale)
                                 Layout.preferredHeight: Math.round(18 * root.uiScale)
                                 Layout.alignment: Qt.AlignVCenter
-                                color: isFocused ? root.cRust : (wsMa.containsMouse ? root.cHover : "transparent")
+                                // >>> CLAUDE CHANGED (2026-12-14): focused or hovered = 2px hard shadow;
+                                // hover is a raised box with a frame. claude: was  ... (wsMa.containsMouse ? root.cHover : "transparent")
+                                // and border  ... (isFocused ? root.cRust : "transparent")
+                                color: isFocused ? root.cRust : (wsMa.containsMouse ? root.cRaised : "transparent")
                                 border.width: 1
-                                border.color: isUrgent ? root.cDanger : (isFocused ? root.cRust : "transparent")
+                                border.color: isUrgent ? root.cDanger : (isFocused ? root.cRust : (wsMa.containsMouse ? root.cLineStrong : "transparent"))
+                                HardShadow { off: 2; visible: wsBtn.isFocused || wsMa.containsMouse }
+                                // <<< END CLAUDE CHANGED <<<
 
-                                BarText {
+                                BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                                     anchors.centerIn: parent
                                     text: root.wsNames[wsBtn.index]
-                                    color: wsBtn.isFocused ? root.cBase
+                                    color: wsBtn.isFocused ? root.cOnAccent   // CLAUDE CHANGED: was cBase
                                          : (wsBtn.ws !== undefined ? root.cText : root.cMuted)
                                 }
 
@@ -724,7 +817,7 @@ ShellRoot {
                 }
 
                 // window title (truncated like truncate_title_after_length = 80)
-                BarText {
+                BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                     id: titleT
                     visible: panel.showTitle
                     readonly property string raw: Hyprland.activeToplevel?.title ?? ""
@@ -735,13 +828,17 @@ ShellRoot {
             }
 
             // ================= CENTER =================
-            BarText {
+            BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                 id: mediaT
                 anchors.centerIn: parent
                 text: root.mediaText
                 visible: root.mediaText !== ""
                 elide: Text.ElideRight
-                width: Math.min(implicitWidth, panel.width * 0.25)
+                // CLAUDE CHANGED (2026-12-13): at 32px the sides can reach the middle, so the
+                // music text gives way (elides) instead of running into them; was
+                // width: Math.min(implicitWidth, panel.width * 0.25)
+                width: Math.max(0, Math.min(implicitWidth, panel.faceW * 0.25,
+                                            panel.faceW - 2 * Math.max(panel.leftBase, panel.rightBase) - 48))
                 HoverArea {
                     onEntered: panel.hoverIn("media")
                     onExited: panel.hoverOut("media")
@@ -763,34 +860,35 @@ ShellRoot {
                 RowLayout {
                     spacing: 14
                     visible: panel.showStats
-                    BarText { id: cpuT; text: "ЦП " + root.cpu + "%" }
-                    BarText { id: memT; text: "ОЗУ " + root.memUsed + "/" + root.memTotal + "ГБ" }
-                    BarText { id: tempT; text: "ТЕМП " + root.cpuTemp + "°"; visible: root.cpuTemp >= 0 }
-                    BarText { id: gpuT; text: "ГП " + root.gpuTemp + "°"; visible: root.gpuTemp >= 0 }
+                    BarLabel { id: cpuT; text: "ЦП " + root.cpu + "%" }   // CLAUDE CHANGED: was BarText
+                    BarLabel { id: memT; text: "ОЗУ " + root.memUsed + "/" + root.memTotal + "ГБ" }   // CLAUDE CHANGED: was BarText
+                    BarLabel { id: tempT; text: "ТЕМП " + root.cpuTemp + "°"; visible: root.cpuTemp >= 0 }   // CLAUDE CHANGED: was BarText
+                    BarLabel { id: gpuT; text: "ГП " + root.gpuTemp + "°"; visible: root.gpuTemp >= 0 }   // CLAUDE CHANGED: was BarText
                 }
 
                 // VPN (hidden when off)
-                BarText {
+                BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                     id: vpnT
                     text: "ВПН"
                     visible: root.vpnOn
                 }
 
                 // screen recording indicator (start/stop with SUPER + R)
-                BarText {
+                BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                     id: recT
                     text: "ЗАП"
-                    color: root.cDanger
+                    color: root.cDangerText   // CLAUDE CHANGED (2026-12-13): was cDanger
                     visible: root.rec
                 }
 
                 // notifications: hover for the history
-                BarText {
+                BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                     id: uvdT
                     text: root.dnd ? "УВД --" : "УВД " + history.count
                     color: (root.dnd || history.count === 0) ? root.cMuted : root.cText
                     HoverArea {
-                        onEntered: panel.hoverIn("notif")
+                        held: panel.open === "notif"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
+                            onEntered: panel.hoverIn("notif")
                         onExited: panel.hoverOut("notif")
                     }
                 }
@@ -800,31 +898,45 @@ ShellRoot {
                     spacing: 14
 
                     // click: dashboard
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         id: dateT
                         text: root.dateStr
-                        color: panel.open === "dash" ? root.cRust : root.cText
+                        color: panel.open === "dash" ? root.cRustText : root.cText   // CLAUDE CHANGED: was cRust
                         HoverArea {
+                            held: panel.open === "dash"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("dash")
                             onExited: panel.hoverOut("dash")
                         }
                     }
 
                     // idle inhibitor: click to toggle
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         id: idleT
                         text: root.idleInhibit ? "БДИ" : "СОН"
-                        color: root.idleInhibit ? root.cRust : root.cMuted
+                        color: root.idleInhibit ? root.cRustText : root.cMuted   // CLAUDE CHANGED: was cRust
                         HoverArea {
                             onClicked: root.idleInhibit = !root.idleInhibit
                         }
                     }
 
+                    // >>> CLAUDE ADDED (2026-12-13): night/paper theme, click to switch >>>
+                    // Switches by itself at 17:00 (НОЧЬ) and 05:00 (ДЕНЬ), see Theme.qml.
+                    BarLabel {
+                        id: themeT
+                        text: Theme.dark ? "НОЧЬ" : "ДЕНЬ"
+                        color: root.cMuted
+                        HoverArea {
+                            onClicked: Theme.toggle()
+                        }
+                    }
+                    // <<< END CLAUDE ADDED <<<
+
                     // audio: click to mute
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         id: volT
                         text: root.volText
                         HoverArea {
+                            held: panel.open === "control"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("control")
                             onExited: panel.hoverOut("control")
                             onClicked: if (root.sink?.audio) root.sink.audio.muted = !root.sink.audio.muted
@@ -832,11 +944,12 @@ ShellRoot {
                     }
 
                     // microphone: click to mute
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         id: micT
                         visible: panel.showMicNet
                         text: root.micText
                         HoverArea {
+                            held: panel.open === "control"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("control")
                             onExited: panel.hoverOut("control")
                             onClicked: if (root.source?.audio) root.source.audio.muted = !root.source.audio.muted
@@ -844,26 +957,28 @@ ShellRoot {
                     }
 
                     // network: click for the control panel
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         id: netT
                         visible: panel.showMicNet
                         text: root.netType === "wifi" ? "WI-FI" : (root.netType === "ethernet" ? "ЛАН" : "НЕТ СЕТИ")
-                        color: panel.open === "net" ? root.cRust
+                        color: panel.open === "net" ? root.cRustText   // CLAUDE CHANGED: was cRust
                              : (root.netType === "none" ? root.cMuted : root.cText)
                         HoverArea {
+                            held: panel.open === "net"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("net")
                             onExited: panel.hoverOut("net")
                         }
                     }
 
                     // battery (laptop only)
-                    BarText {
+                    BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                         id: batT
                         visible: root.battery >= 0
                         text: "БАТ " + root.battery + "%" + (root.charging ? "+" : "")
-                        color: (root.battery <= 15 && !root.charging) ? root.cDanger
+                        color: (root.battery <= 15 && !root.charging) ? root.cDangerText   // CLAUDE CHANGED: was cDanger
                              : (root.battery <= 30 && !root.charging ? root.cWarn : root.cText)
                         HoverArea {
+                            held: panel.open === "bat"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("bat")
                             onExited: panel.hoverOut("bat")
                         }
@@ -876,9 +991,10 @@ ShellRoot {
                         visible: status === Loader.Ready && item.visible
                         onLoaded: {
                             item.fontFamily = root.fontFamily;
-                            item.fontPixelSize = root.fontSize;
+                            item.fontPixelSize = root.barFontSize;   // CLAUDE CHANGED (2026-12-13): was root.fontSize
                         }
                         HoverArea {
+                            held: panel.open === "bluetooth"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
                             onEntered: panel.hoverIn("bluetooth")
                             onExited: panel.hoverOut("bluetooth")
                         }
@@ -886,16 +1002,21 @@ ShellRoot {
                 }
 
                 // session menu
-                BarText {
+                BarLabel {   // CLAUDE CHANGED (2026-12-13): 32px; was BarText
                     id: sessT
                     text: "ПИТ"
-                    color: panel.open === "session" ? root.cWarn : root.cRust
+                    color: panel.open === "session" ? root.cWarn : root.cRustText   // CLAUDE CHANGED: was cRust
                     HoverArea {
-                        onEntered: panel.hoverIn("session")
+                        held: panel.open === "session"   // CLAUDE ADDED (2026-12-14): stays raised while its popup is open
+                            onEntered: panel.hoverIn("session")
                         onExited: panel.hoverOut("session")
                     }
                 }
             }
+
+            // >>> CLAUDE ADDED (2026-12-13): END bar face >>>
+            }
+            // <<< END CLAUDE ADDED <<<
 
             // ================= POPUPS =================
 
@@ -904,9 +1025,9 @@ ShellRoot {
                 id: mediaPopup
                 anchor.window: panel
                 anchor.rect.x: (panel.width - implicitWidth) / 2
-                anchor.rect.y: panel.height
-                implicitWidth: 720
-                implicitHeight: 272
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 720 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 720
+                implicitHeight: 272 + root.shadowOff   // CLAUDE CHANGED: was 272
                 visible: panel.open === "media"
                 color: "transparent"
 
@@ -920,9 +1041,14 @@ ShellRoot {
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -936,14 +1062,18 @@ ShellRoot {
                             Layout.preferredWidth: 224
                             Layout.preferredHeight: 224
                             Layout.alignment: Qt.AlignTop
-                            color: "#262320"
-                            border.width: 1
-                            border.color: root.cBorder
+                            color: root.cSurface   // CLAUDE CHANGED (2026-12-13): theme colour; was "#262320"
+                            // >>> CLAUDE CHANGED (2026-12-14): cover as a card: 2px frame, 4px hard shadow.
+                            // claude: was  border.width: 1; border.color: root.cBorder; image margins 1
+                            border.width: 2
+                            border.color: root.cLineStrong
+                            HardShadow {}
+                            // <<< END CLAUDE CHANGED <<<
 
                             Image {
                                 id: cover
                                 anchors.fill: parent
-                                anchors.margins: 1
+                                anchors.margins: 2   // CLAUDE CHANGED (2026-12-14): inside the 2px frame; was 1
                                 source: root.player ? (root.player.trackArtUrl || "") : ""
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
@@ -952,7 +1082,7 @@ ShellRoot {
                                 anchors.centerIn: parent
                                 text: "♪"
                                 color: root.cMuted
-                                font.pixelSize: 56
+                                font.pixelSize: 48   // CLAUDE CHANGED (2026-12-13): large, crisp; was 56
                                 visible: cover.status !== Image.Ready
                             }
                         }
@@ -979,7 +1109,7 @@ ShellRoot {
                             BarText {
                                 Layout.fillWidth: true
                                 text: root.player ? (root.player.trackTitle || "—") : "Ничего не играет"
-                                font.pixelSize: 28
+                                font.pixelSize: 32   // CLAUDE CHANGED (2026-12-13): medium, crisp; was 28
                                 elide: Text.ElideRight
                             }
                             BarText {
@@ -1064,18 +1194,23 @@ ShellRoot {
             PopupWindow {
                 id: dashPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 780
-                implicitHeight: 420
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 780 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 780
+                implicitHeight: 420 + root.shadowOff   // CLAUDE CHANGED: was 420
                 visible: panel.open === "dash"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1097,8 +1232,8 @@ ShellRoot {
 
                             BarText {
                                 text: Qt.formatTime(clock.date, "HH:mm")
-                                color: root.cRust
-                                font.pixelSize: 56   // 4 x 14: stays sharp
+                                color: root.cRustText   // CLAUDE CHANGED (2026-12-13): rust as text; was cRust
+                                font.pixelSize: 48   // CLAUDE CHANGED (2026-12-13): large, crisp (3 x 16); was 56 "4 x 14"
                             }
                             BarText { text: root.dayStr; color: root.cMuted }
 
@@ -1172,7 +1307,7 @@ ShellRoot {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignHCenter
                                     text: root.monthStr
-                                    color: root.monthOffset === 0 ? root.cRust : root.cWarn
+                                    color: root.monthOffset === 0 ? root.cRustText : root.cWarn   // CLAUDE CHANGED (2026-12-13): was cRust
                                     HoverArea { onClicked: root.monthOffset = 0 }
                                 }
                                 BarText {
@@ -1209,17 +1344,25 @@ ShellRoot {
                                         readonly property bool today: root.monthOffset === 0 && day === clock.date.getDate()
 
                                         text: (day >= 1 && day <= dim) ? String(day) : ""
-                                        color: today ? root.cBase : root.cText
+                                        color: today ? root.cOnAccent : root.cText   // CLAUDE CHANGED (2026-12-13): light text on rust; was cBase
                                         Layout.preferredWidth: 46
                                         Layout.preferredHeight: 34
                                         horizontalAlignment: Text.AlignHCenter
 
+                                        // >>> CLAUDE CHANGED (2026-12-14): today = raised rust box, 1px frame,
+                                        // 2px hard shadow. claude: was  anchors.fill: parent, no frame or shadow
                                         Rectangle {
                                             anchors.fill: parent
+                                            anchors.rightMargin: 2
+                                            anchors.bottomMargin: 2
                                             z: -1
                                             color: root.cRust
+                                            border.width: 1
+                                            border.color: root.cLineStrong
                                             visible: cell.today && cell.day >= 1 && cell.day <= cell.dim
+                                            HardShadow { off: 2 }
                                         }
+                                        // <<< END CLAUDE CHANGED <<<
                                     }
                                 }
                             }
@@ -1232,18 +1375,23 @@ ShellRoot {
             PopupWindow {
                 id: controlPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 560
-                implicitHeight: 380
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 560 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 560
+                implicitHeight: 380 + root.shadowOff   // CLAUDE CHANGED: was 380
                 visible: panel.open === "control"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1252,7 +1400,7 @@ ShellRoot {
                         anchors.margins: 16
                         spacing: 12
 
-                        BarText { text: "УПРАВЛЕНИЕ"; color: root.cRust }
+                        BarText { text: "УПРАВЛЕНИЕ"; color: root.cRustText }   // CLAUDE CHANGED: was cRust
 
                         GridLayout {
                             Layout.fillWidth: true
@@ -1326,18 +1474,23 @@ ShellRoot {
             PopupWindow {
                 id: netPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 520
-                implicitHeight: 420
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 520 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 520
+                implicitHeight: 420 + root.shadowOff   // CLAUDE CHANGED: was 420
                 visible: panel.open === "net"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1357,18 +1510,23 @@ ShellRoot {
             PopupWindow {
                 id: btPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 520
-                implicitHeight: 420
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 520 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 520
+                implicitHeight: 420 + root.shadowOff   // CLAUDE CHANGED: was 420
                 visible: panel.open === "bluetooth"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1388,18 +1546,23 @@ ShellRoot {
             PopupWindow {
                 id: notifPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 520
-                implicitHeight: 420
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 520 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 520
+                implicitHeight: 420 + root.shadowOff   // CLAUDE CHANGED: was 420
                 visible: panel.open === "notif"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1412,7 +1575,7 @@ ShellRoot {
                             Layout.fillWidth: true
                             spacing: 8
 
-                            BarText { text: "УВЕДОМЛЕНИЯ"; color: root.cRust }
+                            BarText { text: "УВЕДОМЛЕНИЯ"; color: root.cRustText }   // CLAUDE CHANGED: was cRust
                             Item { Layout.fillWidth: true }
                             MenuBtn {
                                 label: "НЕ БЕСП"
@@ -1446,11 +1609,16 @@ ShellRoot {
                                 required property bool critical
                                 required property string time
 
-                                width: ListView.view.width
+                                // >>> CLAUDE CHANGED (2026-12-14): each entry is a raised card with a 3px
+                                // hard shadow. claude: was  width: ListView.view.width;
+                                // color: eMa.containsMouse ? root.cHover : "transparent"; border.color ... : root.cBorder
+                                width: ListView.view.width - 3
                                 implicitHeight: entryCol.implicitHeight + 16
-                                color: eMa.containsMouse ? root.cHover : "transparent"
+                                color: root.cRaised
                                 border.width: 1
-                                border.color: entry.critical ? root.cDanger : root.cBorder
+                                border.color: entry.critical ? root.cDanger : (eMa.containsMouse ? root.cMuted : root.cLineStrong)
+                                HardShadow { off: 3 }
+                                // <<< END CLAUDE CHANGED <<<
 
                                 MouseArea {
                                     id: eMa
@@ -1494,18 +1662,23 @@ ShellRoot {
             PopupWindow {
                 id: batPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 460
-                implicitHeight: 240
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 460 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 460
+                implicitHeight: 240 + root.shadowOff   // CLAUDE CHANGED: was 240
                 visible: panel.open === "bat"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1514,7 +1687,7 @@ ShellRoot {
                         anchors.margins: 16
                         spacing: 8
 
-                        BarText { text: "БАТАРЕЯ"; color: root.cRust }
+                        BarText { text: "БАТАРЕЯ"; color: root.cRustText }   // CLAUDE CHANGED: was cRust
 
                         Meter {
                             Layout.fillWidth: true
@@ -1559,18 +1732,23 @@ ShellRoot {
             PopupWindow {
                 id: wsPopup
                 anchor.window: panel
-                anchor.rect.x: Math.max(0, Math.min(panel.previewX, panel.width - implicitWidth - 10))
-                anchor.rect.y: panel.height
-                implicitWidth: 520
-                implicitHeight: Math.round((implicitWidth - 20) * panel.screen.height / panel.screen.width) + 20
+                anchor.rect.x: Math.max(root.barGap, Math.min(panel.previewX, panel.width - implicitWidth - root.barGap))   // CLAUDE CHANGED: was Math.max(0, ... - 10)
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 520 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 520
+                implicitHeight: Math.round((520 - 20) * panel.screen.height / panel.screen.width) + 20 + root.shadowOff   // CLAUDE CHANGED: was (implicitWidth - 20) ... + 20
                 visible: panel.open === "ws"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1594,18 +1772,23 @@ ShellRoot {
             PopupWindow {
                 id: sessionPopup
                 anchor.window: panel
-                anchor.rect.x: panel.width - implicitWidth - 10
-                anchor.rect.y: panel.height
-                implicitWidth: 260
-                implicitHeight: 330
+                anchor.rect.x: panel.width - implicitWidth - root.barGap   // CLAUDE CHANGED: was - 10
+                anchor.rect.y: panel.height + root.shadowOff   // CLAUDE CHANGED (2026-12-13): gap under the floating bar; was panel.height
+                implicitWidth: 260 + root.shadowOff   // CLAUDE CHANGED (2026-12-13): room for the shadow; was 260
+                implicitHeight: 330 + root.shadowOff   // CLAUDE CHANGED: was 330
                 visible: panel.open === "session"
                 color: "transparent"
 
                 Rectangle {
                     anchors.fill: parent
+                    // >>> CLAUDE CHANGED (2026-12-13): design-system frame + hard shadow; was 1px cBorder >>>
+                    anchors.rightMargin: root.shadowOff
+                    anchors.bottomMargin: root.shadowOff
                     color: root.cBase
-                    border.width: 1
-                    border.color: root.cBorder
+                    border.width: 2
+                    border.color: root.cLineStrong
+                    HardShadow {}
+                    // <<< END CLAUDE CHANGED <<<
 
                     HoverHandler { onHoveredChanged: panel.popupHover(hovered) }
 
@@ -1614,12 +1797,12 @@ ShellRoot {
                         anchors.margins: 16
                         spacing: 8
 
-                        BarText { text: "СЕАНС"; color: root.cRust }
+                        BarText { text: "СЕАНС"; color: root.cRustText }   // CLAUDE CHANGED: was cRust
 
                         MenuBtn {
                             Layout.fillWidth: true
                             label: "БЛОК"
-                            onActivated: { panel.open = ""; Quickshell.execDetached(["hyprlock"]); }
+                            onActivated: { panel.open = ""; Quickshell.execDetached(["voronezh-lock"]); }   // CLAUDE CHANGED (2026-12-13): night/paper lock screen; was ["hyprlock"]
                         }
                         MenuBtn {
                             Layout.fillWidth: true

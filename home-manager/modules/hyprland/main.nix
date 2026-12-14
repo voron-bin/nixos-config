@@ -139,8 +139,10 @@ in
         general = {
           border_size = 1;
           # dotted names nest in Lua: general.col.active_border
-          col.active_border = "rgb(A84826)";
-          col.inactive_border = "rgb(3D3833)";
+          # >>> CLAUDE CHANGED (2026-12-13): colours read from ../../voronezh.nix >>>
+          col.active_border = (import ../../voronezh.nix).rgb.rust; # claude: was "rgb(A84826)"
+          col.inactive_border = (import ../../voronezh.nix).rgb.border; # claude: was "rgb(3D3833)"
+          # <<< END CLAUDE CHANGED <<<
           gaps_in = 4;
           gaps_out = 8;
 
@@ -155,9 +157,19 @@ in
           dim_inactive = true;
           dim_strength = 0.2;
 
+          # >>> CLAUDE CHANGED (2026-12-13): Voronezh hard offset shadow >>>
+          # sharp = true draws a flat rectangle (no blur); range = 0 makes it the
+          # window's own size; offset pushes it 4px down-right. Checked against
+          # Hyprland 0.57.2 source (decoration:shadow:sharp / offset / range).
+          # (claude: was  shadow = { enabled = false; };)
           shadow = {
-            enabled = false;
+            enabled = true;
+            sharp = true;
+            range = 0;
+            offset = "4 4";
+            color = (import ../../voronezh.nix).rgb.shadow;
           };
+          # <<< END CLAUDE CHANGED <<<
 
           blur = {
             enabled = false;

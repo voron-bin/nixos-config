@@ -7,7 +7,20 @@ if vim.fn.exists('syntax_on') then
   vim.cmd('syntax reset')
 end
 
-vim.opt.background = 'dark'
+-- >>> CLAUDE CHANGED (2026-12-13): night/paper switching >>>
+-- voronezh-theme writes "night" or "paper" to ~/.local/state/voronezh/mode and
+-- then runs :colorscheme voronezh in every open nvim, so this file re-reads it.
+-- (claude: was  vim.opt.background = 'dark')
+local mode = 'night'
+local state = (os.getenv('XDG_STATE_HOME') or (os.getenv('HOME') .. '/.local/state')) .. '/voronezh/mode'
+local mf = io.open(state, 'r')
+if mf then
+  mode = mf:read('*l') or 'night'
+  mf:close()
+end
+local paper = (mode == 'paper')
+vim.opt.background = paper and 'light' or 'dark'
+-- <<< END CLAUDE CHANGED <<<
 vim.g.colors_name = 'voronezh'
 
 local c = {
@@ -16,14 +29,43 @@ local c = {
   surface_raised = '#2F2B27',
   border         = '#3D3833',
   text           = '#D6CFC2',
-  text_muted     = '#7A7568',
+  -- >>> CLAUDE CHANGED (2026-12-13): readable muted text (5.6:1 on base) >>>
+  text_muted     = '#979285', -- claude: was '#7A7568' (3.8:1, below WCAG AA)
+  -- <<< END CLAUDE CHANGED <<<
   steel          = '#6B7278',
   rust           = '#A84826',
   brick          = '#7A2E1F',
   ochre          = '#B89650',
   warning        = '#C8302E',
   success        = '#7A8066',
+  -- >>> CLAUDE ADDED (2026-12-13): light text for rust fills (5.0:1) >>>
+  on_accent      = '#F4EEE4',
+  -- <<< END CLAUDE ADDED <<<
 }
+
+-- >>> CLAUDE ADDED (2026-12-13): paper palette (design system "paper" tokens).
+-- Every colour used as text reaches 4.5:1 on the parchment ground. >>>
+if paper then
+  c = {
+    base           = '#EDE3C8',
+    surface        = '#F5EEDB',
+    surface_raised = '#FBF7EC',
+    border         = '#CDC4B2',
+    text           = '#1C1917',
+    text_muted     = '#696459',
+    steel          = '#5F656B',
+    rust           = '#A84826',
+    brick          = '#7A2E1F',
+    ochre          = '#715B2E',
+    warning        = '#BD2D2C',
+    success        = '#626752',
+    on_accent      = '#F4EEE4',
+  }
+end
+local diff = paper
+  and { add = '#DCE0CC', change = '#EADBB8', delete = '#F0D2C8' }
+  or  { add = '#2A3D28', change = '#3D3428', delete = '#4A2024' }
+-- <<< END CLAUDE ADDED <<<
 
 local set = vim.api.nvim_set_hl
 
@@ -46,8 +88,10 @@ set(0, 'WinSeparator',  { fg = c.border })
 set(0, 'Visual',        { bg = c.surface_raised })
 set(0, 'VisualNOS',     { bg = c.surface_raised })
 set(0, 'Search',        { fg = c.base, bg = c.ochre })
-set(0, 'IncSearch',     { fg = c.base, bg = c.rust })
-set(0, 'CurSearch',     { fg = c.base, bg = c.rust })
+-- >>> CLAUDE CHANGED (2026-12-13): fg c.base -> c.on_accent (base on rust is 3.0:1) >>>
+set(0, 'IncSearch',     { fg = c.on_accent, bg = c.rust })
+set(0, 'CurSearch',     { fg = c.on_accent, bg = c.rust })
+-- <<< END CLAUDE CHANGED <<<
 set(0, 'MatchParen',    { fg = c.rust, bold = true })
 
 -- Popup menu (completion)
@@ -115,9 +159,9 @@ set(0, 'Error',         { fg = c.warning })
 set(0, 'Todo',          { fg = c.base, bg = c.ochre, bold = true })
 
 -- Diffs
-set(0, 'DiffAdd',       { fg = c.text, bg = '#2A3D28' })
-set(0, 'DiffChange',    { fg = c.text, bg = '#3D3428' })
-set(0, 'DiffDelete',    { fg = c.text, bg = '#4A2024' })
+set(0, 'DiffAdd',       { fg = c.text, bg = diff.add })   -- CLAUDE CHANGED (2026-12-13): was '#2A3D28'
+set(0, 'DiffChange',    { fg = c.text, bg = diff.change })   -- CLAUDE CHANGED (2026-12-13): was '#3D3428'
+set(0, 'DiffDelete',    { fg = c.text, bg = diff.delete })   -- CLAUDE CHANGED (2026-12-13): was '#4A2024'
 set(0, 'DiffText',      { fg = c.base, bg = c.ochre })
 
 -- Diagnostics (LSP)
