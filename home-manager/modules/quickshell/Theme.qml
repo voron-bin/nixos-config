@@ -58,7 +58,7 @@ Singleton {
     }
     // <<< END CLAUDE CHANGED <<<
 
-    // Tell the rest of the desktop (kitty, nvim, rofi, btop, Firefox, Hyprland,
+    // Tell the rest of the desktop (kitty, nvim, starship, btop, Firefox, Hyprland,
     // hyprlock) through voronezh-theme, see voronezh-theme.nix.
     function applyDesktop() { Quickshell.execDetached(["voronezh-theme", dark ? "night" : "paper"]); }
     onDarkChanged: applyDesktop()

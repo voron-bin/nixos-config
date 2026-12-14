@@ -7,7 +7,7 @@
 #
 # Usage in a module:   let v = import ../voronezh.nix; in ... v.hex.rust
 #   v.c.<name>      bare hex without '#'   e.g. "A84826"
-#   v.hex.<name>    "#A84826"              (kitty, starship, mako, css)
+#   v.hex.<name>    "#A84826"              (kitty, starship, css)
 #   v.rgb.<name>    "rgb(A84826)"          (hyprland)
 #   v.rgba.<name>   "rgba(A84826FF)"       (hyprlock)
 let

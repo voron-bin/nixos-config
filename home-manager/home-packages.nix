@@ -59,7 +59,7 @@
 		fastfetch
 		ranger
 		man-db                # Manual pages
-		inotify-tools         # For ashell triggers
+		# CLAUDE REMOVED (2026-12-14): ashell is gone. claude: was  inotify-tools         # For ashell triggers
 		rsync
 		stress
 		git                   # Version control

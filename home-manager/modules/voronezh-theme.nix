@@ -39,6 +39,7 @@ let
     mkdir -p "${state}" "${cfgDir}/btop/themes"
     printf '%s\n' "$mode" > "${state}/mode"
     # CLAUDE REMOVED (2026-12-14): rofi is gone. claude: was  ln -sfn "${cfgDir}/rofi/voronezh-$mode.rasi" "${state}/rofi.rasi"
+    rm -f "${state}/rofi.rasi"   # CLAUDE ADDED (2026-12-14): clear the old link left by the rofi version
     ln -sfn "${cfgDir}/btop/themes/voronezh-$mode.theme" "${cfgDir}/btop/themes/voronezh.theme"
     ln -sfn "${cfgDir}/starship-$mode.toml" "${state}/starship.toml"   # CLAUDE ADDED (2026-12-14): prompt colours
     [ "$files_only" = 1 ] && exit 0
