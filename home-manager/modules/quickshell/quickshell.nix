@@ -32,7 +32,7 @@
     };
     Service = {
       ExecStart = "${pkgs.quickshell}/bin/quickshell -p ${./.}";
-      # so hyprctl, rofi, systemctl, nmcli etc. are found from inside the shell
+      # so hyprctl, systemctl, nmcli etc.   (claude 2026-12-14: rofi removed from this list) are found from inside the shell
       Environment = [
         "PATH=/run/wrappers/bin:/run/current-system/sw/bin:/etc/profiles/per-user/%u/bin:%h/.nix-profile/bin"
       ];
