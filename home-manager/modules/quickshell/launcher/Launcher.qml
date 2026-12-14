@@ -1,6 +1,6 @@
 // >>> CLAUDE ADDED (2026-12-13): Voronezh launcher, replaces rofi for the bound keys >>>
-// This whole file was written by Claude. rofi and its config are left installed,
-// so going back is a matter of restoring the "was" binds in hyprland/binds.nix.
+// This whole file was written by Claude. rofi was removed on 2026-12-14 (Boris's go);
+// its config and scripts are in git history if ever wanted back.
 //
 // Opened from Hyprland with:  qs ipc -p <this folder> call launcher open <mode>
 // Modes (Tab / Shift+Tab to switch):

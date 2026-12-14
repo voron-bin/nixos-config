@@ -5,7 +5,7 @@
 # НОЧЬ/ДЕНЬ in the bar to flip it) and runs `voronezh-theme night|paper`.
 # This script then:
 #   - writes the mode to ~/.local/state/voronezh/mode         (nvim reads it)
-#   - links ~/.local/state/voronezh/rofi.rasi to the palette    (rofi, next launch)
+#   - (rofi link removed 2026-12-14, rofi is no longer installed)
 #   - links ~/.config/btop/themes/voronezh.theme                (btop, next start)
 #   - sets the desktop dark/light preference through dconf; the GTK portal passes
 #     it on, so kitty and Firefox switch live (see modules/hyprland.nix)
@@ -37,7 +37,7 @@ let
 
     mkdir -p "${state}" "${cfgDir}/btop/themes"
     printf '%s\n' "$mode" > "${state}/mode"
-    ln -sfn "${cfgDir}/rofi/voronezh-$mode.rasi" "${state}/rofi.rasi"
+    # CLAUDE REMOVED (2026-12-14): rofi is gone. claude: was  ln -sfn "${cfgDir}/rofi/voronezh-$mode.rasi" "${state}/rofi.rasi"
     ln -sfn "${cfgDir}/btop/themes/voronezh-$mode.theme" "${cfgDir}/btop/themes/voronezh.theme"
     [ "$files_only" = 1 ] && exit 0
 

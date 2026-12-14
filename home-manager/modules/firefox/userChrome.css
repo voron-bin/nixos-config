@@ -374,4 +374,76 @@ findbar .findbar-textbox[status="notfound"] {
   box-shadow: none !important;
   border: 1px solid var(--vz-line-strong) !important;
 }
+/* >>> CLAUDE ADDED (2026-12-14): raised cards with hard shadows on anything
+ * selected or under the pointer (Boris: "any time there is a button or some
+ * kind of selection pane, there should be a shadow"). These rules come last so
+ * they override the plainer ones above. Sizes follow the desktop: 2px for
+ * small selections, pressing a toolbar button moves it onto its shadow. */
+
+/* tabs: room inside the tab for the card and its shadow */
+.tabbrowser-tab .tab-background {
+  margin-block: 4px 6px !important;
+  margin-inline: 2px 4px !important;
+}
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: 2px 2px 0 var(--vz-shadow) !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 0 -3px 0 var(--vz-rust), 2px 2px 0 var(--vz-shadow) !important;
+}
+
+/* toolbar buttons and bookmarks toolbar items: card on hover, pressed sinks */
+.toolbarbutton-1:not([disabled]):hover > .toolbarbutton-icon,
+.toolbarbutton-1:not([disabled]):hover > .toolbarbutton-badge-stack,
+#PersonalToolbar .bookmark-item:not([disabled]):hover,
+#PersonalToolbar .bookmark-item[open] {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: 2px 2px 0 var(--vz-shadow) !important;
+}
+#PersonalToolbar .bookmark-item {
+  border-radius: 0 !important;
+  margin-inline-end: 4px !important;
+}
+.toolbarbutton-1:active > .toolbarbutton-icon,
+.toolbarbutton-1:active > .toolbarbutton-badge-stack,
+#PersonalToolbar .bookmark-item:hover:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: none !important;
+}
+
+/* menu rows (menus, bookmark folders, context menus, panel rows):
+ * raised card, 1px frame, 2px shadow, 3px rust rule on the left */
+menupopup > menuitem,
+menupopup > menu,
+.subviewbutton {
+  margin-inline: 4px 6px !important;
+  margin-block: 1px 2px !important;
+}
+menuitem[_moz-menuactive]:not([disabled]),
+menu[_moz-menuactive]:not([disabled]),
+menu[open],
+.subviewbutton:not([disabled]):hover {
+  background-color: var(--vz-raised) !important;
+  color: var(--vz-ink) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 3px 0 0 var(--vz-rust), 2px 2px 0 var(--vz-shadow) !important;
+}
+
+/* address bar results: selected row as a card too */
+.urlbarView-row[selected] > .urlbarView-row-inner {
+  background-color: var(--vz-raised) !important;
+  outline: 1px solid var(--vz-line-strong) !important;
+  outline-offset: -1px !important;
+  box-shadow: inset 3px 0 0 var(--vz-rust), 2px 2px 0 var(--vz-shadow) !important;
+}
+/* <<< END CLAUDE ADDED (2026-12-14) <<< */
 /* <<< END CLAUDE REWROTE FILE <<< */

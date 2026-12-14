@@ -4,7 +4,7 @@
 //   wall  ОБОИ     ~/.wallpapers as a list with previews, Enter sets it (awww)
 //   keys  КЛАВИШИ  Hyprland key binds, read live from `hyprctl binds -j`
 // Each list is refreshed when its mode is opened. The rofi versions of these
-// (hyprland/binds.nix: clipboard, wallpick, cheatsheet) stay as a backup.
+// were removed on 2026-12-14 (git history has them).
 // Needs: cliphist, wl-copy, awww, hyprctl in PATH.
 import QtQuick
 import Quickshell
@@ -58,6 +58,18 @@ Scope {
         return ((m & 64) ? "SUPER + " : "") + ((m & 8) ? "ALT + " : "")
              + ((m & 4) ? "CTRL + " : "") + ((m & 1) ? "SHIFT + " : "");
     }
+    // CLAUDE ADDED (2026-12-14): names people use for the odd ones
+    readonly property var keyNames: ({
+        "mouse:272": "Left mouse", "mouse:273": "Right mouse", "mouse:274": "Middle mouse",
+        "mouse_down": "Wheel down", "mouse_up": "Wheel up",
+        "slash": "/", "equal": "=", "minus": "-", "space": "Space", "Tab": "Tab",
+        "left": "Left", "right": "Right", "up": "Up", "down": "Down"
+    })
+    function keyName(k) {
+        if (keyNames[k] !== undefined) return keyNames[k];
+        if (k.startsWith("XF86")) return k.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2") + " key";
+        return k.length === 1 ? k.toUpperCase() : k;
+    }
     Process {
         id: keysProc
         command: ["hyprctl", "binds", "-j"]
@@ -65,9 +77,12 @@ Scope {
             onStreamFinished: {
                 let list = [];
                 try { list = JSON.parse(text); } catch (e) { list = []; }
+                // CLAUDE CHANGED (2026-12-14): readable key names, and the bind's description
+                // (set in hyprland/binds.nix) instead of the raw dispatcher.
+                // claude: was  title: mods + b.key, sub: dispatcher + " " + arg
                 tools.keyRows = list.map(b => ({
-                    title: tools.mods(b.modmask ?? 0) + (b.key ?? ""),
-                    sub: ((b.dispatcher ?? "") + " " + (b.arg ?? "")).trim(),
+                    title: tools.mods(b.modmask ?? 0) + tools.keyName(b.key ?? ""),
+                    sub: b.has_description ? b.description : ((b.dispatcher ?? "") + " " + (b.arg ?? "")).trim(),
                     run: () => {}
                 }));
             }

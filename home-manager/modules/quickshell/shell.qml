@@ -1063,13 +1063,17 @@ ShellRoot {
                             Layout.preferredHeight: 224
                             Layout.alignment: Qt.AlignTop
                             color: root.cSurface   // CLAUDE CHANGED (2026-12-13): theme colour; was "#262320"
-                            border.width: 1
-                            border.color: root.cBorder
+                            // >>> CLAUDE CHANGED (2026-12-14): cover as a card: 2px frame, 4px hard shadow.
+                            // claude: was  border.width: 1; border.color: root.cBorder; image margins 1
+                            border.width: 2
+                            border.color: root.cLineStrong
+                            HardShadow {}
+                            // <<< END CLAUDE CHANGED <<<
 
                             Image {
                                 id: cover
                                 anchors.fill: parent
-                                anchors.margins: 1
+                                anchors.margins: 2   // CLAUDE CHANGED (2026-12-14): inside the 2px frame; was 1
                                 source: root.player ? (root.player.trackArtUrl || "") : ""
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
@@ -1345,12 +1349,20 @@ ShellRoot {
                                         Layout.preferredHeight: 34
                                         horizontalAlignment: Text.AlignHCenter
 
+                                        // >>> CLAUDE CHANGED (2026-12-14): today = raised rust box, 1px frame,
+                                        // 2px hard shadow. claude: was  anchors.fill: parent, no frame or shadow
                                         Rectangle {
                                             anchors.fill: parent
+                                            anchors.rightMargin: 2
+                                            anchors.bottomMargin: 2
                                             z: -1
                                             color: root.cRust
+                                            border.width: 1
+                                            border.color: root.cLineStrong
                                             visible: cell.today && cell.day >= 1 && cell.day <= cell.dim
+                                            HardShadow { off: 2 }
                                         }
+                                        // <<< END CLAUDE CHANGED <<<
                                     }
                                 }
                             }
@@ -1597,11 +1609,16 @@ ShellRoot {
                                 required property bool critical
                                 required property string time
 
-                                width: ListView.view.width
+                                // >>> CLAUDE CHANGED (2026-12-14): each entry is a raised card with a 3px
+                                // hard shadow. claude: was  width: ListView.view.width;
+                                // color: eMa.containsMouse ? root.cHover : "transparent"; border.color ... : root.cBorder
+                                width: ListView.view.width - 3
                                 implicitHeight: entryCol.implicitHeight + 16
-                                color: eMa.containsMouse ? root.cHover : "transparent"
+                                color: root.cRaised
                                 border.width: 1
-                                border.color: entry.critical ? root.cDanger : root.cBorder
+                                border.color: entry.critical ? root.cDanger : (eMa.containsMouse ? root.cMuted : root.cLineStrong)
+                                HardShadow { off: 3 }
+                                // <<< END CLAUDE CHANGED <<<
 
                                 MouseArea {
                                     id: eMa

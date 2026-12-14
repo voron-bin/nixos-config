@@ -17,36 +17,11 @@ let
     exec wf-recorder -g "$region" -f "$HOME/Videos/rec-$(date +%Y%m%d-%H%M%S).mp4"
   '';
 
-  # SUPER + C: clipboard history (БУФЕР). Pick an entry to put it back on the clipboard.
-  clipboard = pkgs.writeShellScript "rofi-clipboard" ''
-    export PATH=${lib.makeBinPath [ pkgs.cliphist pkgs.wl-clipboard pkgs.rofi pkgs.coreutils ]}:$PATH
-    cliphist list | rofi -dmenu -p "БУФЕР" | cliphist decode | wl-copy
-  '';
-
-  # SUPER + W: wallpaper picker (ОБОИ), thumbnail grid of ~/.wallpapers
-  wallpickGrid = "window { width: 1000px; } listview { columns: 4; lines: 3; } element { orientation: vertical; padding: 8px; } element-icon { size: 10em; } element-text { horizontal-align: 0.5; }";
-  wallpick = pkgs.writeShellScript "rofi-wallpaper" ''
-    export PATH=${lib.makeBinPath [ pkgs.rofi pkgs.findutils pkgs.coreutils pkgs.awww ]}:$PATH
-    dir="$HOME/.wallpapers"
-    choice=$(
-      find "$dir" -type f \( -name '*.jpg' -o -name '*.png' \) | sort | while read -r f; do
-        printf '%s\0icon\x1f%s\n' "$(basename "$f")" "$f"
-      done | rofi -dmenu -show-icons -p "ОБОИ" -theme-str '${wallpickGrid}'
-    ) || exit 0
-    [ -n "$choice" ] && awww img "$dir/$choice" --transition-type none
-  '';
-
-  # SUPER + SHIFT + / : keybind cheat sheet (КЛАВИШИ), read live from Hyprland
-  cheatsheet = pkgs.writeShellScript "rofi-keybinds" ''
-    export PATH=${lib.makeBinPath [ pkgs.rofi pkgs.jq pkgs.coreutils pkgs.hyprland ]}:$PATH
-    hyprctl binds -j | jq -r '.[] |
-      ((if ((.modmask / 64 | floor) % 2) == 1 then "SUPER + " else "" end)
-      + (if ((.modmask / 8 | floor) % 2) == 1 then "ALT + " else "" end)
-      + (if ((.modmask / 4 | floor) % 2) == 1 then "CTRL + " else "" end)
-      + (if (.modmask % 2) == 1 then "SHIFT + " else "" end)
-      + .key + "   ->   " + .dispatcher + " " + .arg)' \
-      | rofi -dmenu -p "КЛАВИШИ" >/dev/null
-  '';
+  # >>> CLAUDE REMOVED (2026-12-14): the rofi helper scripts clipboard, wallpickGrid,
+  # wallpick and cheatsheet (SUPER+C / SUPER+W / SUPER+SHIFT+/). The launcher's
+  # БУФЕР, ОБОИ and КЛАВИШИ modes (quickshell/launcher/LauncherTools.qml) do these now.
+  # The old scripts are in git history (this file, before this commit).
+  # <<< END CLAUDE REMOVED <<<
 
   # >>> CLAUDE ADDED (2026-12-13): open the Quickshell launcher (quickshell/launcher/Launcher.qml) >>>
   # -p must name the same folder the bar runs from, so ipc finds that instance.
@@ -55,8 +30,60 @@ let
   # <<< END CLAUDE ADDED <<<
 
   # Each helper returns one hl.bind(keys, dispatcher[, flags]) call
-  bind = keys: action: { _args = [ keys (mk action) ]; };
-  bindf = keys: action: flags: { _args = [ keys (mk action) flags ]; };
+  # >>> CLAUDE CHANGED (2026-12-14): binds carry a description from `describe` below,
+  # so the launcher's КЛАВИШИ list (hyprctl binds -j) can say what each key does.
+  # claude: was  bind = keys: action: { _args = [ keys (mk action) ]; };
+  # claude: was  bindf = keys: action: flags: { _args = [ keys (mk action) flags ]; };
+  withDesc = keys: flags: flags // lib.optionalAttrs (describe ? ${keys}) { description = describe.${keys}; };
+  bindf = keys: action: flags:
+    let f = withDesc keys flags; in { _args = [ keys (mk action) ] ++ lib.optional (f != { }) f; };
+  bind = keys: action: bindf keys action { };
+
+  describe = {
+    "SUPER + Q" = "Close window";
+    "SUPER + V" = "Float / tile window";
+    "SUPER + left" = "Focus left";
+    "SUPER + right" = "Focus right";
+    "SUPER + up" = "Focus up";
+    "SUPER + down" = "Focus down";
+    "SUPER + S" = "Show / hide scratch workspace (ВСП)";
+    "SUPER + SHIFT + S" = "Move window to scratch workspace";
+    "SUPER + mouse_down" = "Next workspace";
+    "SUPER + mouse_up" = "Previous workspace";
+    "SUPER + P" = "Pseudo-tile window";
+    "SUPER + J" = "Toggle split direction";
+    "SUPER + T" = "Terminal (kitty)";
+    "SUPER + F" = "File manager (ranger)";
+    "SUPER + space" = "Launcher: apps";
+    "SUPER + B" = "Firefox";
+    "SUPER + K" = "Screenshot region, edit in satty";
+    "SUPER + SHIFT + K" = "Screenshot window, edit in satty";
+    "SUPER + R" = "Start / stop screen recording";
+    "ALT + Tab" = "Launcher: windows";
+    "SUPER + C" = "Launcher: clipboard";
+    "SUPER + W" = "Launcher: wallpapers";
+    "SUPER + SHIFT + slash" = "Launcher: this key list";
+    "SUPER + equal" = "Launcher: calculator";
+    "SUPER + E" = "Log out";
+    "SUPER + L" = "Lock screen";
+    "SUPER + mouse:272" = "Drag window";
+    "SUPER + mouse:273" = "Resize window";
+    "XF86AudioRaiseVolume" = "Volume up";
+    "XF86AudioLowerVolume" = "Volume down";
+    "XF86AudioMute" = "Mute speakers";
+    "XF86AudioMicMute" = "Mute microphone";
+    "XF86MonBrightnessUp" = "Brightness up";
+    "XF86MonBrightnessDown" = "Brightness down";
+    "XF86AudioNext" = "Next track";
+    "XF86AudioPause" = "Play / pause";
+    "XF86AudioPlay" = "Play / pause";
+    "XF86AudioPrev" = "Previous track";
+  } // lib.listToAttrs (lib.concatMap (n:
+    let key = toString (lib.mod n 10); in [
+      { name = "SUPER + ${key}"; value = "Workspace ${toString n}"; }
+      { name = "SUPER + SHIFT + ${key}"; value = "Move window to workspace ${toString n}"; }
+    ]) (lib.range 1 10));
+  # <<< END CLAUDE CHANGED <<<
 
   # Dispatcher builders (return Lua source as a string)
   exec = cmd: ''hl.dsp.exec_cmd("${cmd}")'';
@@ -129,8 +156,7 @@ in
       (bind "ALT + Tab" (exec (launcher "windows")))
       # <<< END CLAUDE CHANGED <<<
       # >>> CLAUDE CHANGED (2026-12-14): Quickshell launcher modes (quickshell/launcher/) >>>
-      # The rofi scripts above (clipboard, wallpick, cheatsheet) are kept as a backup:
-      # swap a "claude: was" line back in to return to rofi.
+      # (rofi and its scripts were removed on 2026-12-14; the "was" lines are kept as a record)
       # clipboard history
       # claude: was  (bind "SUPER + C" (exec "${clipboard}"))
       (bind "SUPER + C" (exec (launcher "clip")))
