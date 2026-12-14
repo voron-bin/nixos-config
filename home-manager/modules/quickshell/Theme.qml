@@ -2,13 +2,14 @@
 // This whole file was written by Claude. Every .qml file in this folder reads its
 // colours from here (Theme.ink, Theme.rust, ...), so a switch recolours everything.
 //
-// Night (dark) from 17:00, paper (light) from 05:00. The ДЕНЬ/НОЧЬ label in the bar
-// flips it by hand; a manual choice holds until the next 05:00 or 17:00 switch.
+// Night (dark) from 17:00, paper (light) from 05:00. Clicking the ДЕНЬ/НОЧЬ label in
+// the bar switches and locks the mode (shown as [НОЧЬ]); right-click goes back to auto.
 // Colour values are the design system tokens (tokens.json, night and paper).
 pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io   // CLAUDE ADDED (2026-12-14): FileView for the saved lock
 
 Singleton {
     id: theme
@@ -22,8 +23,40 @@ Singleton {
     }
 
     property bool dark: scheduledDark(new Date())
-    property bool lastScheduled: dark
-    function toggle() { dark = !dark; }
+    // >>> CLAUDE CHANGED (2026-12-14): fixes a manual choice flipping back within a
+    // minute (lastScheduled was bound to `dark`, so a toggle moved it too), and adds a
+    // lock. Clicking the bar label switches AND locks the mode; right-click unlocks
+    // and returns to the 05:00 / 17:00 schedule. The lock survives restarts
+    // ($XDG_STATE_HOME/voronezh/lock holds "night", "paper" or nothing).
+    // claude: was  property bool lastScheduled: dark
+    // claude: was  function toggle() { dark = !dark; }
+    property bool lastScheduled: scheduledDark(new Date())
+    property string locked: ""          // "" = follow the schedule
+    function toggle() {
+        locked = dark ? "paper" : "night";
+        dark = locked === "night";
+        lockFile.setText(locked + "\n");
+    }
+    function unlock() {
+        locked = "";
+        lockFile.setText("");
+        lastScheduled = scheduledDark(new Date());
+        dark = lastScheduled;
+    }
+    FileView {
+        id: lockFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
+              + "/voronezh/lock"
+        printErrors: false
+        onLoaded: {
+            const t = text().trim();
+            if (t === "night" || t === "paper") {
+                theme.locked = t;
+                theme.dark = t === "night";
+            }
+        }
+    }
+    // <<< END CLAUDE CHANGED <<<
 
     // Tell the rest of the desktop (kitty, nvim, rofi, btop, Firefox, Hyprland,
     // hyprlock) through voronezh-theme, see voronezh-theme.nix.
@@ -43,7 +76,7 @@ Singleton {
             const s = theme.scheduledDark(clk.date);
             if (s !== theme.lastScheduled) {    // crossed 05:00 or 17:00
                 theme.lastScheduled = s;
-                theme.dark = s;
+                if (theme.locked === "") theme.dark = s;   // CLAUDE CHANGED (2026-12-14): a lock holds; was unconditional
             }
         }
     }

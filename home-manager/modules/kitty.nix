@@ -43,6 +43,12 @@ in
     };
 
     settings = {
+      # >>> CLAUDE ADDED (2026-12-14): dim (faint) text readable in both themes >>>
+      # Programs such as nh print package names and hosts as "dim" text, which kitty
+      # draws at 40% opacity by default: 2.4:1 on parchment (the light grey Boris saw).
+      # 0.65 gives 4.9:1 on parchment and 5.5:1 on the night ground.
+      dim_opacity = "0.65"; # claude: kitty default 0.4
+      # <<< END CLAUDE ADDED <<<
       # >>> CLAUDE CHANGED (2026-12-13): colours below read from ../voronezh.nix; old values kept in "was" comments >>>
       # Base Application Colors
       background = v.hex.base; # claude: was "#1c1917"

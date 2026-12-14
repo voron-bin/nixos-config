@@ -1,9 +1,48 @@
-{ pkgs, ... }:
+{ pkgs, lib, config, ... }:   # CLAUDE CHANGED (2026-12-14): was { pkgs, ... }:
 
 # >>> CLAUDE ADDED (2026-12-13): shared Voronezh palette >>>
-let v = import ../voronezh.nix; in
+let v = import ../voronezh.nix;
 # <<< END CLAUDE ADDED <<<
+# >>> CLAUDE CHANGED (2026-12-14): the prompt follows night/paper >>>
+# forPalette swaps a palette into the settings below. ~/.config/starship.toml stays
+# the night version as before; starship-night.toml and starship-paper.toml are
+# written beside it, voronezh-theme links the current one to
+# ~/.local/state/voronezh/starship.toml, and zsh points STARSHIP_CONFIG there.
+# Starship reads the file on every prompt, so a switch shows on the next prompt.
+# In paper, text_muted uses the readable #696459 (the decorative #8A8477 is too
+# faint on parchment) and `text` is the dark ink.
+  forPalette = p: {
+    palettes.voronezh = {
+      base       = p.hex.base;
+      surface    = p.hex.surface;
+      text       = p.hex.text;
+      text_muted = p.hex.text_muted;
+      rust       = p.hex.rust;
+      brick      = p.hex.brick;
+      ochre      = p.hex.ochre;
+      steel      = p.hex.steel;
+      warning    = p.hex.warning;
+      success    = p.hex.success;
+    };
+  };
+  toml = pkgs.formats.toml { };
+  paperPrompt = v.paper // { hex = v.paper.hex // { text_muted = v.paper.hex.text_secondary; }; };
+in
+# <<< END CLAUDE CHANGED <<<
 {
+  # >>> CLAUDE ADDED (2026-12-14): night and paper prompt files, and the pointer >>>
+  xdg.configFile."starship-night.toml".source =
+    toml.generate "starship-night.toml" (config.programs.starship.settings // forPalette v.night);
+  xdg.configFile."starship-paper.toml".source =
+    toml.generate "starship-paper.toml" (config.programs.starship.settings // forPalette paperPrompt);
+  programs.zsh.initContent = lib.mkAfter ''
+    # Voronezh night/paper prompt (link kept current by voronezh-theme)
+    _vz_starship="''${XDG_STATE_HOME:-$HOME/.local/state}/voronezh/starship.toml"
+    [ -e "$_vz_starship" ] && export STARSHIP_CONFIG="$_vz_starship"
+    unset _vz_starship
+  '';
+  # <<< END CLAUDE ADDED <<<
+
   programs.starship = {
     enable = true;
     settings = {

@@ -22,6 +22,12 @@
 	"browser.uidensity" = 1;
 	"layout.css.prefers-color-scheme.content-override" = 2;
 	# <<< END CLAUDE CHANGED <<<
+	# >>> CLAUDE ADDED (2026-12-14): read light/dark from the desktop portal >>>
+	# Outside Flatpak/Snap, Firefox only looks at the GTK theme for light/dark by
+	# default, so it never saw the night/paper switch. 1 = always use the portal's
+	# color-scheme (the same setting kitty follows).
+	"widget.use-xdg-desktop-portal.settings" = 1;
+	# <<< END CLAUDE ADDED <<<
       };
       extraConfig = builtins.readFile (pkgs.fetchurl {
         url = "https://raw.githubusercontent.com/arkenfox/user.js/master/user.js";
