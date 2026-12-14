@@ -421,11 +421,20 @@ findbar .findbar-textbox[status="notfound"] {
 
 /* menu rows (menus, bookmark folders, context menus, panel rows):
  * raised card, 1px frame, 2px shadow, 3px rust rule on the left */
+/* CLAUDE CHANGED (2026-12-14): no extra row height (Boris: rows felt too tall);
+ * the 2px shadow falls into the next row's top padding instead.
+ * claude: was  margin-block: 1px 2px */
 menupopup > menuitem,
 menupopup > menu,
 .subviewbutton {
   margin-inline: 4px 6px !important;
-  margin-block: 1px 2px !important;
+}
+menuitem[_moz-menuactive],
+menu[_moz-menuactive],
+menu[open],
+.subviewbutton:hover {
+  position: relative !important;   /* draw the hovered row (and its shadow) above its neighbours */
+  z-index: 1 !important;
 }
 menuitem[_moz-menuactive]:not([disabled]),
 menu[_moz-menuactive]:not([disabled]),

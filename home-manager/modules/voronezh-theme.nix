@@ -6,6 +6,7 @@
 # This script then:
 #   - writes the mode to ~/.local/state/voronezh/mode         (nvim reads it)
 #   - (rofi link removed 2026-12-14, rofi is no longer installed)
+#   - links ~/.local/state/voronezh/starship.toml to the palette (prompt, next prompt) [2026-12-14]
 #   - links ~/.config/btop/themes/voronezh.theme                (btop, next start)
 #   - sets the desktop dark/light preference through dconf; the GTK portal passes
 #     it on, so kitty and Firefox switch live (see modules/hyprland.nix)
@@ -39,6 +40,7 @@ let
     printf '%s\n' "$mode" > "${state}/mode"
     # CLAUDE REMOVED (2026-12-14): rofi is gone. claude: was  ln -sfn "${cfgDir}/rofi/voronezh-$mode.rasi" "${state}/rofi.rasi"
     ln -sfn "${cfgDir}/btop/themes/voronezh-$mode.theme" "${cfgDir}/btop/themes/voronezh.theme"
+    ln -sfn "${cfgDir}/starship-$mode.toml" "${state}/starship.toml"   # CLAUDE ADDED (2026-12-14): prompt colours
     [ "$files_only" = 1 ] && exit 0
 
     # desktop preference -> xdg-desktop-portal-gtk -> kitty, Firefox, GTK4 apps

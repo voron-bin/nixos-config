@@ -923,10 +923,13 @@ ShellRoot {
                     // Switches by itself at 17:00 (НОЧЬ) and 05:00 (ДЕНЬ), see Theme.qml.
                     BarLabel {
                         id: themeT
-                        text: Theme.dark ? "НОЧЬ" : "ДЕНЬ"
-                        color: root.cMuted
+                        // CLAUDE CHANGED (2026-12-14): [brackets] = locked; right-click unlocks.
+                        // claude: was  text: Theme.dark ? "НОЧЬ" : "ДЕНЬ"; color: root.cMuted; onClicked: Theme.toggle()
+                        text: Theme.locked !== "" ? (Theme.dark ? "[НОЧЬ]" : "[ДЕНЬ]") : (Theme.dark ? "НОЧЬ" : "ДЕНЬ")
+                        color: Theme.locked !== "" ? root.cText : root.cMuted
                         HoverArea {
-                            onClicked: Theme.toggle()
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => mouse.button === Qt.RightButton ? Theme.unlock() : Theme.toggle()
                         }
                     }
                     // <<< END CLAUDE ADDED <<<
