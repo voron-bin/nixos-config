@@ -31,9 +31,9 @@
 	hardware.nvidia.prime.offload.enableOffloadCmd = true;
 	
 	# add before building
-	#hardware.nvidia.prime.intelBusId = true;
+	hardware.nvidia.prime.intelBusId = "PCI:0:2:0";
 
-	#hardware.nvidia.prime.nvidiaBusId = true;
+	hardware.nvidia.prime.nvidiaBusId = "PCI:2:0:0";
 
 	hardware.nvidia.powerManagement.enable = true;
 
