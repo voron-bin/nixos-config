@@ -24,7 +24,7 @@ let
 in
 {
 
-home.file.".wallpapers".source = ./wallpapers;
+  home.file.".wallpapers".source = ./wallpapers;
 
   # New random wallpaper every 3 hours (change both values below to taste).
   # The first one is still picked at login by the autostart block.
