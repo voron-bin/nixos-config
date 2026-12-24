@@ -10,7 +10,7 @@
 
 	boot.initrd.kernelModules = [ "pinctrl_icelake" "surface_aggregator" "surface_aggregator_registry" "surface_aggregator_hub" "surface_hid_core" "surface_hid" "intel_lpss" "intel_lpss_pci" "8250_dw" ];
 
-	boot.kernelParams = [ "reboot=pci" ];
+	boot.kernelParams = [ "reboot=pci" "mem_sleep_default=s2idle" ];
 
 	services.xserver.videoDrivers = [ "nvidia" ];
 
