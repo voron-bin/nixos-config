@@ -42,7 +42,7 @@ Scope {
     // ---- wallpapers: image files in ~/.wallpapers, sorted by name ----
     Process {
         id: wallProc
-        command: ["sh", "-c", 'find "$HOME/.wallpapers" -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort']
+        command: ["sh", "-c", 'find -L "$HOME/.wallpapers" -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort']
         stdout: StdioCollector {
             onStreamFinished: tools.wallRows = text.split("\n").filter(l => l !== "").map(p => ({
                 title: p.slice(p.lastIndexOf("/") + 1),

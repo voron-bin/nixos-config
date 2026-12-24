@@ -6,7 +6,7 @@ let
   # Complex shell logic lives in a script so no quoting passes through the Lua generator
   wallpaper = pkgs.writeShellScript "random-wallpaper" ''
     sleep 1
-    awww img "$(find /wallpapers -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1)" --transition-type none
+    awww img "$(find -L ~/.wallpapers -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1)" --transition-type none
   '';
 
   # this is to allow for different keyboard layouts per-device
@@ -22,6 +22,9 @@ let
   }.${puterType};
 
 in
+
+home.file.".wallpapers".source = ./wallpapers;
+
 {
   # New random wallpaper every 3 hours (change both values below to taste).
   # The first one is still picked at login by the autostart block.
