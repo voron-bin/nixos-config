@@ -6,7 +6,7 @@ let
   # Complex shell logic lives in a script so no quoting passes through the Lua generator
   wallpaper = pkgs.writeShellScript "random-wallpaper" ''
     sleep 1
-    awww img "$(find ~/.wallpapers -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1)" --transition-type none
+    awww img "$(find /wallpapers -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1)" --transition-type none
   '';
 
   # this is to allow for different keyboard layouts per-device
