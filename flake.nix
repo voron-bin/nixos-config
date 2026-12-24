@@ -43,6 +43,7 @@
 			hosts = [
 				{ puterType = "desktop"; hostname = "nixputer"; stateVersion = "26.05"; gpuDriver = "discrete"; monitor = "3440x1440@165"; scale = "auto"; uuid = "d8b9936a-4327-45b8-b95c-92a53d783d14"; resumeOffset = "203982227"; }
 				{ puterType = "laptop"; hostname = "thinkputer"; stateVersion = "26.05"; gpuDriver = "integrated"; monitor = "1920x1080@60"; scale = "1"; uuid = "229dd9c7-4b5a-4176-a5a8-c128654dfbb9"; resumeOffset = "8820704"; }
+				{ puterType = "laptop"; hostname = "surfaceputer"; stateVersion = "27.05"; gpuDriver = "discrete"; monitor = "3000x2000@60"; scale = "1.6"; uuid = "1f9da4a7-a1af-468f-90db-272808a18592"; resumeOffset = "533760"; }
 			];
 
 			makeSystem = host: nixpkgs.lib.nixosSystem {
