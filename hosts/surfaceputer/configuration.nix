@@ -28,7 +28,7 @@
 
 	hardware.nvidia.prime.offload.enable = true;
 
-	hardware.nvidia.prime.offload.enableoffloadcmd = true;
+	hardware.nvidia.prime.offload.enableOffloadCmd = true;
 	
 	# add before building
 	#hardware.nvidia.prime.intelBusId = true;
@@ -60,13 +60,13 @@
 	#		'';
 	#};
 
-	systemd.timers.rapl-mmio-pl1 = {
-		wantedBy = [ "timers.target" ];
-		timerConfig = {
-		OnBootSec = "30s";
-		OnUnitActiveSec = "1min";
-		};
-	};	
+	#systemd.timers.rapl-mmio-pl1 = {
+	#	wantedBy = [ "timers.target" ];
+	#	timerConfig = {
+	#	OnBootSec = "30s";
+	#	OnUnitActiveSec = "1min";
+	#	};
+	#};	
 
 	services.thermald.enable = false;
 
