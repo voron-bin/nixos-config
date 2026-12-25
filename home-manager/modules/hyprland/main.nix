@@ -130,6 +130,8 @@ in
         cursor = {
           enable_hyprcursor = false;
         };
+	
+	xwayland.force_zero_scaling = true;
 
         input = {
           accel_profile = "flat";
